@@ -1,0 +1,105 @@
+{
+  "name": "Sign-Speak: signed question in, English to Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "signed-question",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Signed question arrives",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-420, 300],
+      "webhookId": "a1000000-0000-4000-8000-0000000000aa",
+      "notes": "POST multipart/form-data with the video in a field called video, plus name and email fields. A website form, an app or another workflow can send it."
+    },
+    {
+      "parameters": {
+        "resource": "signTranslation",
+        "operation": "translate",
+        "inputSource": "binary",
+        "binaryPropertyName": "video",
+        "model": "iris.5.glance",
+        "hint": "A customer's question to a small online shop, about an order, delivery, returns, sizes or a product.",
+        "responseFormat": "json",
+        "waitForCompletion": true,
+        "options": {
+          "timeoutSeconds": 300,
+          "deleteUploadedFile": true,
+          "metadata": "={{ JSON.stringify({ customer_email: $json.body.email }) }}"
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Translate ASL to English",
+      "type": "n8n-nodes-signspeak.signSpeak",
+      "typeVersion": 1,
+      "position": [-180, 300],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "credentials": {
+        "signSpeakApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Sign-Speak account"
+        }
+      },
+      "notes": "Retry On Fail is safe here: retries reuse the job the first try started, so nothing is billed twice."
+    },
+    {
+      "parameters": {
+        "sendTo": "REPLACE_WITH_YOUR_SHOP_INBOX@example.com",
+        "subject": "={{ 'Signed question from ' + ($('Signed question arrives').item.json.body.name || 'a customer') }}",
+        "emailType": "text",
+        "message": "={{ 'A customer asked this in ASL. Machine translation by Sign-Speak, so check anything that looks odd against the attached video.\\n\\n' + $json.text + '\\n\\nReply to: ' + $('Signed question arrives').item.json.body.email }}",
+        "options": {
+          "replyTo": "={{ $('Signed question arrives').item.json.body.email }}",
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "video"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Email the shop",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [60, 300],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"english\": $('Translate ASL to English').item.json.text, \"translation_id\": $('Translate ASL to English').item.json.id } }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Tell the sender it was sent",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [300, 300]
+    }
+  ],
+  "connections": {
+    "Signed question arrives": {
+      "main": [[{ "node": "Translate ASL to English", "type": "main", "index": 0 }]]
+    },
+    "Translate ASL to English": {
+      "main": [[{ "node": "Email the shop", "type": "main", "index": 0 }]]
+    },
+    "Email the shop": {
+      "main": [[{ "node": "Tell the sender it was sent", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

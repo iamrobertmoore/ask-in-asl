@@ -1,0 +1,103 @@
+{
+  "name": "Sign-Speak: finished translations to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "event": "completedOrFailed",
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Sign-Speak Trigger",
+      "type": "n8n-nodes-signspeak.signSpeakTrigger",
+      "typeVersion": 1,
+      "position": [-420, 300],
+      "credentials": {
+        "signSpeakApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Sign-Speak account"
+        }
+      },
+      "notes": "Use the same API key as whatever submits the videos: each key only sees its own jobs. The first poll records what already exists and emits nothing."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "version": 2 },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b2-cond-1",
+              "operator": { "type": "string", "operation": "equals" },
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "Translated?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [-180, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "#customer-questions", "mode": "name" },
+        "text": "={{ ':raised_hand: New signed question (' + Math.round($json.usage.input_seconds) + ' s of ASL):\\n>' + $json.text + '\\nID ' + $json.id + ($json.metadata && $json.metadata.customer_email ? ', from ' + $json.metadata.customer_email : '') }}",
+        "otherOptions": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000003",
+      "name": "Post the English",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [60, 200],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "#customer-questions", "mode": "name" },
+        "text": "={{ 'A signed question could not be translated (' + ($json.error ? $json.error.code : 'no reason given') + '). ID ' + $json.id + '. Ask the sender to record it again in good light, facing the camera.' }}",
+        "otherOptions": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000004",
+      "name": "Flag the failure",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [60, 400],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Sign-Speak Trigger": {
+      "main": [[{ "node": "Translated?", "type": "main", "index": 0 }]]
+    },
+    "Translated?": {
+      "main": [
+        [{ "node": "Post the English", "type": "main", "index": 0 }],
+        [{ "node": "Flag the failure", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
