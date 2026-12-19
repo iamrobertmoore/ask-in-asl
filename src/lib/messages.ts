@@ -33,8 +33,8 @@ export interface Message {
   delivery: { toShop: "sent" | "demo-inbox" | "failed"; toCustomer: "sent" | "not-yet" | "failed" | "not-configured" };
 }
 
-/** What anyone with the message link may see. Never includes the token hash. */
-export type PublicMessage = Omit<Message, "deleteTokenHash">;
+/** What the signer's link or the receiving inbox may see. Never the token hash or the inbox cookie. */
+export type PublicMessage = Omit<Message, "deleteTokenHash" | "inboxId">;
 
 export const newId = (prefix: string) => `${prefix}_${randomBytes(12).toString("base64url")}`;
 export const hashToken = (t: string) => createHash("sha256").update(t).digest("base64url");
@@ -63,8 +63,9 @@ export function sameEnglish(a: string, b: string): boolean {
 }
 
 export function toPublic(m: Message): PublicMessage {
-  const { deleteTokenHash: _omit, ...rest } = m;
-  void _omit;
+  const { deleteTokenHash: _hash, inboxId: _inbox, ...rest } = m;
+  void _hash;
+  void _inbox;
   return rest;
 }
 
@@ -126,3 +127,6 @@ export async function addReply(s: Store, id: string, text: string, now = new Dat
   await s.putJSON(messagePath(id), m);
   return m;
 }
+
+/** Clip names the browser may upload: clips/<draft id>.<video extension>. */
+export const CLIP_PATH = /^clips\/drf_[\w-]{16}\.(webm|mp4|mov|m4v)$/;

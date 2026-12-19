@@ -1,0 +1,45 @@
+// The signer approved the English: create the message and deliver it to the shop.
+import { setTtl } from "@vercel/blob";
+import { shopEmail, sendMail } from "@/lib/mail";
+import { CLIP_DAYS_IF_SHARED, createMessage, draftPath, messagePath, SendInput, type Draft } from "@/lib/messages";
+import { jsonError, shop, signLink, siteUrl, visitorId } from "@/lib/server";
+import { store } from "@/lib/store";
+
+export async function POST(request: Request) {
+  const inbox = await visitorId(false);
+  const parsed = SendInput.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return jsonError(400, parsed.error.issues[0]?.message ?? "Please check the form.");
+  const s = store();
+  const draft = await s.getJSON<Draft>(draftPath(parsed.data.draftId));
+  if (!draft || draft.inboxId !== inbox) return jsonError(404, "That recording was not found. It may have expired.");
+  if (!draft.machineEnglish) return jsonError(409, "The translation is not finished yet.");
+  const theShop = shop(draft.shopId);
+  if (!theShop) return jsonError(404, "That shop was not found.");
+
+  const { message, deleteToken } = await createMessage(s, draft, parsed.data);
+  if (message.clipPath && process.env.BLOB_READ_WRITE_TOKEN) {
+    await setTtl(message.clipPath, { ttlDays: CLIP_DAYS_IF_SHARED }).catch(() => {});
+  }
+
+  const base = siteUrl(request);
+  if (theShop.email) {
+    const mail = shopEmail({
+      shopName: theShop.name,
+      english: message.english,
+      edited: message.edited,
+      customerName: message.customer.name,
+      clipUrl: message.clipPath ? `${base}/api/messages/${message.id}/clip?k=${signLink(message.id)}` : null,
+      replyUrl: `${base}/inbox#${message.id}`,
+    });
+    const r = await sendMail({ to: theShop.email, replyTo: message.customer.email, ...mail });
+    message.delivery.toShop = r.sent ? "sent" : "failed";
+    await s.putJSON(messagePath(message.id), message);
+  }
+
+  return Response.json({
+    id: message.id,
+    deleteToken,
+    messageUrl: `${base}/m/${message.id}#${deleteToken}`,
+    delivery: message.delivery.toShop,
+  });
+}

@@ -59,6 +59,7 @@ describe("messages", () => {
     const inbox = await listInbox(s, "inb_1");
     expect(inbox.map((m) => m.english)).toEqual(["Second", "First"]);
     expect(JSON.stringify(inbox)).not.toContain("deleteTokenHash");
+    expect(JSON.stringify(inbox)).not.toContain("inb_1");
   });
 
   it("deletes only with the signer's token, and takes the clip with it", async () => {

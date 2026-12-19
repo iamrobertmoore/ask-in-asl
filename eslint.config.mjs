@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The n8n node is its own package with its own lint.
+    "n8n-node/**",
   ]),
 ]);
 
