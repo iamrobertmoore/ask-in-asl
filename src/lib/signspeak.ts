@@ -1,0 +1,123 @@
+// Minimal client for the Sign-Speak v1 REST API (https://docs.sign-speak.com).
+// Server-only: it carries the secret key.
+
+export const SIGNSPEAK_BASE = "https://api.sign-speak.com/v1";
+
+export type JobStatus = "queued" | "in_progress" | "completed" | "failed" | "canceled";
+
+export interface Translation {
+  id: string;
+  status: JobStatus;
+  text: string | null;
+  confidence: number | null;
+  segments: { id: string; start: number; end: number; text: string }[];
+  usage: { input_seconds: number } | null;
+  error: { type?: string; code?: string; message?: string } | null;
+}
+
+export interface SignSpeakFile {
+  id: string;
+  status: "processing" | "ready" | "rejected";
+  duration_sec: number | null;
+  error: { code?: string; message?: string } | null;
+}
+
+/** Errors the customer can act on, in plain words. */
+export class SignSpeakError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "SignSpeakError";
+  }
+
+  /** True when the demo's translation allowance is spent (credits or quota). */
+  get allowanceSpent(): boolean {
+    return this.status === 402 || this.code === "quota_exceeded" || this.code === "insufficient_credits";
+  }
+}
+
+type Fetch = typeof fetch;
+
+export interface ClientOptions {
+  apiKey: string;
+  fetch?: Fetch;
+  base?: string;
+}
+
+export const SHOP_HINT =
+  "A customer's question to a small online shop, about an order, delivery, returns, sizes or a product.";
+
+export function createSignSpeak({ apiKey, fetch: f = fetch, base = SIGNSPEAK_BASE }: ClientOptions) {
+  if (!apiKey) throw new Error("SIGNSPEAK_API_KEY is not set");
+  const auth = { Authorization: `Bearer ${apiKey}` };
+
+  async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const res = await f(`${base}${path}`, { ...init, headers: { ...auth, ...(init.headers ?? {}) } });
+    const body = res.status === 204 ? {} : await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const e = (body as { error?: { code?: string; message?: string } }).error ?? {};
+      throw new SignSpeakError(res.status, e.code ?? `http_${res.status}`, e.message ?? res.statusText);
+    }
+    return body as T;
+  }
+
+  return {
+    /** Upload a clip. The docs require the `purpose` part before the `file` part. */
+    async uploadFile(bytes: Blob, filename: string): Promise<SignSpeakFile> {
+      const form = new FormData();
+      form.append("purpose", "input");
+      form.append("file", bytes, filename);
+      return call<SignSpeakFile>("/files", { method: "POST", body: form });
+    },
+
+    getFile(id: string): Promise<SignSpeakFile> {
+      return call<SignSpeakFile>(`/files/${encodeURIComponent(id)}`);
+    },
+
+    async deleteFile(id: string): Promise<void> {
+      await call(`/files/${encodeURIComponent(id)}`, { method: "DELETE" });
+    },
+
+    /** Wait until an uploaded file is ready (usually a few seconds). */
+    async waitForFile(id: string, { timeoutMs = 45_000, intervalMs = 1_000 } = {}): Promise<SignSpeakFile> {
+      const until = Date.now() + timeoutMs;
+      for (;;) {
+        const file = await this.getFile(id);
+        if (file.status !== "processing") return file;
+        if (Date.now() > until) return file;
+        await new Promise((r) => setTimeout(r, intervalMs));
+      }
+    },
+
+    createTranslation(
+      fileId: string,
+      { model = "iris.5.glance", hint = SHOP_HINT, idempotencyKey }: { model?: string; hint?: string; idempotencyKey?: string } = {},
+    ): Promise<Translation> {
+      return call<Translation>("/sign/translations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}) },
+        body: JSON.stringify({ model, input: { file_id: fileId }, hint }),
+      });
+    },
+
+    getTranslation(id: string): Promise<Translation> {
+      return call<Translation>(`/sign/translations/${encodeURIComponent(id)}`);
+    },
+  };
+}
+
+export type SignSpeak = ReturnType<typeof createSignSpeak>;
+
+/** Turn an API failure into words for the person recording. */
+export function explain(err: unknown): string {
+  if (err instanceof SignSpeakError) {
+    if (err.allowanceSpent) return "This demo has used its translation allowance for now. Please try again tomorrow.";
+    if (err.status === 429) return "Lots of people are translating right now. Please try again in a minute.";
+    if (err.code === "unsupported_media") return "That video format could not be read. Try recording here instead of uploading.";
+    if (err.status === 413) return "That video is too large. Please keep questions under a minute.";
+  }
+  return "Something went wrong while translating. Please try again.";
+}

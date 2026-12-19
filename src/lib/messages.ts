@@ -1,0 +1,128 @@
+// The product's records: a draft (a clip and its translation) and a message (what the signer approved).
+import { createHash, randomBytes } from "node:crypto";
+import { z } from "zod";
+import type { Store } from "./store";
+
+export const CLIP_DAYS_IF_UNSENT = 1;
+export const CLIP_DAYS_IF_SHARED = 30;
+export const MAX_CLIP_SECONDS = 90;
+
+export interface Draft {
+  id: string;
+  inboxId: string;
+  shopId: string;
+  clipPath: string;
+  fileId: string | null;
+  translationId: string | null;
+  machineEnglish: string | null;
+  createdAt: string;
+}
+
+export interface Message {
+  id: string;
+  shopId: string;
+  inboxId: string;
+  createdAt: string;
+  machineEnglish: string;
+  english: string;
+  edited: boolean;
+  clipPath: string | null;
+  customer: { name: string | null; email: string };
+  deleteTokenHash: string;
+  reply: { text: string; at: string } | null;
+  delivery: { toShop: "sent" | "demo-inbox" | "failed"; toCustomer: "sent" | "not-yet" | "failed" | "not-configured" };
+}
+
+/** What anyone with the message link may see. Never includes the token hash. */
+export type PublicMessage = Omit<Message, "deleteTokenHash">;
+
+export const newId = (prefix: string) => `${prefix}_${randomBytes(12).toString("base64url")}`;
+export const hashToken = (t: string) => createHash("sha256").update(t).digest("base64url");
+
+export const draftPath = (id: string) => `drafts/${id}.json`;
+export const messagePath = (id: string) => `messages/${id}.json`;
+export const inboxIndexPrefix = (inboxId: string) => `inboxes/${inboxId}/`;
+
+export const SendInput = z.object({
+  draftId: z.string().min(4).max(64),
+  english: z.string().trim().min(1, "The message is empty.").max(2000, "Please keep the message under 2,000 characters."),
+  shareClip: z.boolean(),
+  customerEmail: z.string().trim().email("Please check the email address."),
+  customerName: z.string().trim().max(80).optional().nullable(),
+});
+export type SendInput = z.infer<typeof SendInput>;
+
+export const ReplyInput = z.object({
+  text: z.string().trim().min(1, "The reply is empty.").max(4000),
+});
+
+/** Same words, ignoring spacing and case: the signer approved the machine's English unchanged. */
+export function sameEnglish(a: string, b: string): boolean {
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+  return norm(a) === norm(b);
+}
+
+export function toPublic(m: Message): PublicMessage {
+  const { deleteTokenHash: _omit, ...rest } = m;
+  void _omit;
+  return rest;
+}
+
+export async function createMessage(
+  s: Store,
+  draft: Draft,
+  input: SendInput,
+  now = new Date(),
+): Promise<{ message: Message; deleteToken: string }> {
+  if (!draft.machineEnglish) throw new Error("The translation is not finished yet.");
+  const deleteToken = randomBytes(24).toString("base64url");
+  const message: Message = {
+    id: newId("msg"),
+    shopId: draft.shopId,
+    inboxId: draft.inboxId,
+    createdAt: now.toISOString(),
+    machineEnglish: draft.machineEnglish,
+    english: input.english,
+    edited: !sameEnglish(draft.machineEnglish, input.english),
+    clipPath: input.shareClip ? draft.clipPath : null,
+    customer: { name: input.customerName || null, email: input.customerEmail },
+    deleteTokenHash: hashToken(deleteToken),
+    reply: null,
+    delivery: { toShop: "demo-inbox", toCustomer: "not-yet" },
+  };
+  await s.putJSON(messagePath(message.id), message);
+  await s.putJSON(`${inboxIndexPrefix(message.inboxId)}${message.createdAt}_${message.id}.json`, { id: message.id });
+  // The clip leaves with the message only if the signer chose that. Otherwise it goes now.
+  const remove = [draftPath(draft.id)];
+  if (!input.shareClip) remove.push(draft.clipPath);
+  await s.remove(remove);
+  return { message, deleteToken };
+}
+
+export async function listInbox(s: Store, inboxId: string): Promise<PublicMessage[]> {
+  const index = await s.list(inboxIndexPrefix(inboxId));
+  const ids = index.map((p) => p.slice(p.lastIndexOf("_msg_") + 1).replace(/\.json$/, ""));
+  const msgs = await Promise.all(ids.map((id) => s.getJSON<Message>(messagePath(id))));
+  return msgs
+    .filter((m): m is Message => !!m)
+    .map(toPublic)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Delete a message and its clip. Needs the token from the signer's own link. */
+export async function deleteMessage(s: Store, id: string, token: string): Promise<"deleted" | "not-found" | "forbidden"> {
+  const m = await s.getJSON<Message>(messagePath(id));
+  if (!m) return "not-found";
+  if (hashToken(token) !== m.deleteTokenHash) return "forbidden";
+  const index = await s.list(inboxIndexPrefix(m.inboxId));
+  await s.remove([messagePath(id), ...index.filter((p) => p.endsWith(`_${id}.json`)), ...(m.clipPath ? [m.clipPath] : [])]);
+  return "deleted";
+}
+
+export async function addReply(s: Store, id: string, text: string, now = new Date()): Promise<Message | null> {
+  const m = await s.getJSON<Message>(messagePath(id));
+  if (!m) return null;
+  m.reply = { text, at: now.toISOString() };
+  await s.putJSON(messagePath(id), m);
+  return m;
+}
