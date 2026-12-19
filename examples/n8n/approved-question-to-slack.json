@@ -1,0 +1,83 @@
+{
+  "name": "Ask in ASL: approved question to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ask-in-asl",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "c3000000-0000-4000-8000-000000000001",
+      "name": "Approved question arrives",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-420, 300],
+      "webhookId": "c3000000-0000-4000-8000-0000000000aa"
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.headers['x-ask-in-asl-timestamp'] + '.' + JSON.stringify($json.body) }}",
+        "dataPropertyName": "expected",
+        "secret": "REPLACE_WITH_YOUR_WEBHOOK_SECRET",
+        "encoding": "hex"
+      },
+      "id": "c3000000-0000-4000-8000-000000000002",
+      "name": "Sign the body with your secret",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [-200, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 },
+          "conditions": [
+            {
+              "id": "c3000000-0000-4000-8000-0000000000c1",
+              "leftValue": "={{ 'sha256=' + $json.expected }}",
+              "rightValue": "={{ $json.headers['x-ask-in-asl-signature'] }}",
+              "operator": { "type": "string", "operation": "equals" }
+            },
+            {
+              "id": "c3000000-0000-4000-8000-0000000000c2",
+              "leftValue": "={{ Math.abs(Date.now() / 1000 - Number($json.headers['x-ask-in-asl-timestamp'])) }}",
+              "rightValue": 300,
+              "operator": { "type": "number", "operation": "lt" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c3000000-0000-4000-8000-000000000003",
+      "name": "From Ask in ASL, in the last 5 minutes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [20, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "#customer-questions", "mode": "name" },
+        "text": "={{ ':raised_hand: Signed question from ' + ($json.body.customer.name || $json.body.customer.email) + ':\\n>' + $json.body.english + ($json.body.edited ? '\\n_The signer corrected the machine English before sending._' : '') + ($json.body.clip_url ? '\\nTheir video: ' + $json.body.clip_url : '') + '\\nReply to ' + $json.body.customer.email }}",
+        "otherOptions": {}
+      },
+      "id": "c3000000-0000-4000-8000-000000000004",
+      "name": "Post the approved English",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [260, 200],
+      "credentials": { "slackApi": { "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID", "name": "Slack account" } }
+    }
+  ],
+  "connections": {
+    "Approved question arrives": { "main": [[{ "node": "Sign the body with your secret", "type": "main", "index": 0 }]] },
+    "Sign the body with your secret": { "main": [[{ "node": "From Ask in ASL, in the last 5 minutes?", "type": "main", "index": 0 }]] },
+    "From Ask in ASL, in the last 5 minutes?": { "main": [[{ "node": "Post the approved English", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

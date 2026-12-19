@@ -4,6 +4,7 @@ import { shopEmail, sendMail } from "@/lib/mail";
 import { CLIP_DAYS_IF_SHARED, createMessage, draftPath, messagePath, SendInput, type Draft } from "@/lib/messages";
 import { jsonError, shop, signLink, siteUrl, visitorId } from "@/lib/server";
 import { store } from "@/lib/store";
+import { approvedPayload, deliverWebhook } from "@/lib/webhook";
 
 export async function POST(request: Request) {
   const inbox = await visitorId(false);
@@ -22,14 +23,21 @@ export async function POST(request: Request) {
   }
 
   const base = siteUrl(request);
+  const clipUrl = message.clipPath ? `${base}/api/messages/${message.id}/clip?k=${signLink(message.id)}` : null;
+  const replyUrl = `${base}/inbox#${message.id}`;
+  if (theShop.webhook) {
+    const r = await deliverWebhook(theShop.webhook.url, theShop.webhook.secret, approvedPayload(message, theShop.name, { clipUrl, replyUrl }));
+    message.delivery.toAutomation = r.delivered ? "sent" : "failed";
+    await s.putJSON(messagePath(message.id), message);
+  }
   if (theShop.email) {
     const mail = shopEmail({
       shopName: theShop.name,
       english: message.english,
       edited: message.edited,
       customerName: message.customer.name,
-      clipUrl: message.clipPath ? `${base}/api/messages/${message.id}/clip?k=${signLink(message.id)}` : null,
-      replyUrl: `${base}/inbox#${message.id}`,
+      clipUrl,
+      replyUrl,
     });
     const r = await sendMail({ to: theShop.email, replyTo: message.customer.email, ...mail });
     message.delivery.toShop = r.sent ? "sent" : "failed";

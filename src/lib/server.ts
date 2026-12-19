@@ -11,6 +11,14 @@ export interface Shop {
   /** Where messages go by email. Empty for the demo shop, whose inbox is on screen. */
   email: string | null;
   tagline: string;
+  /** Optional: the shop's own automation (an n8n Webhook node) receives each approved message, signed. */
+  webhook: { url: string; secret: string } | null;
+}
+
+function demoWebhook(): Shop["webhook"] {
+  const url = process.env.DEMO_SHOP_WEBHOOK_URL;
+  const secret = process.env.DEMO_SHOP_WEBHOOK_SECRET;
+  return url?.startsWith("https://") && secret ? { url, secret } : null;
 }
 
 export const SHOPS: Record<string, Shop> = {
@@ -19,11 +27,14 @@ export const SHOPS: Record<string, Shop> = {
     name: "Juniper & Thread",
     email: null,
     tagline: "Small-batch knitwear, shipped across the United States",
+    webhook: null,
   },
 };
 
 export function shop(id: string): Shop | null {
-  return SHOPS[id] ?? null;
+  const s = SHOPS[id];
+  if (!s) return null;
+  return s.id === "demo" ? { ...s, webhook: demoWebhook() } : s;
 }
 
 const VISITOR_COOKIE = "aia_inbox";

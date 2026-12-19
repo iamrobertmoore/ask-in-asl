@@ -30,7 +30,10 @@ export interface Message {
   customer: { name: string | null; email: string };
   deleteTokenHash: string;
   reply: { text: string; at: string } | null;
-  delivery: { toShop: "sent" | "demo-inbox" | "failed"; toCustomer: "sent" | "not-yet" | "failed" | "not-configured" };
+  delivery: { toShop: "sent" | "demo-inbox" | "failed"; toCustomer: "sent" | "not-yet" | "failed" | "not-configured";
+    /** Set only when the shop has its own automation connected. */
+    toAutomation?: "sent" | "failed";
+  };
 }
 
 /** What the signer's link or the receiving inbox may see. Never the token hash or the inbox cookie. */
