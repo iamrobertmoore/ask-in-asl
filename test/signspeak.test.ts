@@ -57,3 +57,41 @@ describe("Sign-Speak client", () => {
     expect(() => createSignSpeak({ apiKey: "" })).toThrow(/SIGNSPEAK_API_KEY/);
   });
 });
+
+describe("retries", () => {
+  it("retries a read after 429 and honours Retry-After", async () => {
+    const calls: number[] = [];
+    const f = (async () => {
+      calls.push(Date.now());
+      if (calls.length === 1) return new Response("{}", { status: 429, headers: { "retry-after": "0" } });
+      return Response.json({ id: "file_1", status: "ready", duration_sec: 3, error: null });
+    }) as typeof fetch;
+    const ss = createSignSpeak({ apiKey: "k", fetch: f });
+    expect((await ss.getFile("file_1")).status).toBe("ready");
+    expect(calls).toHaveLength(2);
+  });
+
+  it("never retries an upload, which has no idempotency key", async () => {
+    let n = 0;
+    const f = (async () => {
+      n++;
+      return new Response(JSON.stringify({ error: { code: "rate_limited" } }), { status: 429 });
+    }) as typeof fetch;
+    const ss = createSignSpeak({ apiKey: "k", fetch: f });
+    await expect(ss.uploadFile(new Blob(["x"]), "a.webm")).rejects.toMatchObject({ status: 429 });
+    expect(n).toBe(1);
+  });
+
+  it("sends an idempotency key on every translation and retries 503 at most twice", async () => {
+    const keys: string[] = [];
+    const f = (async (_u: string, init: RequestInit) => {
+      keys.push((init.headers as Record<string, string>)["Idempotency-Key"]);
+      return new Response("{}", { status: 503, headers: { "retry-after": "0" } });
+    }) as typeof fetch;
+    const ss = createSignSpeak({ apiKey: "k", fetch: f });
+    await expect(ss.createTranslation("file_1")).rejects.toMatchObject({ status: 503 });
+    expect(keys).toHaveLength(3);
+    expect(new Set(keys).size).toBe(1);
+    expect(keys[0]).toMatch(/[0-9a-f-]{36}/);
+  });
+});

@@ -41,6 +41,9 @@ export class SignSpeakError extends Error {
 
 type Fetch = typeof fetch;
 
+export const MAX_RETRIES = 2;
+export const MAX_RETRY_WAIT_MS = 5_000;
+
 export interface ClientOptions {
   apiKey: string;
   fetch?: Fetch;
@@ -54,8 +57,24 @@ export function createSignSpeak({ apiKey, fetch: f = fetch, base = SIGNSPEAK_BAS
   if (!apiKey) throw new Error("SIGNSPEAK_API_KEY is not set");
   const auth = { Authorization: `Bearer ${apiKey}` };
 
+  /** Wait before a retry: the server's Retry-After when given, capped so a request never hangs a page. */
+  const pause = (res: Response, attempt: number) => {
+    const after = Number(res.headers.get("retry-after"));
+    const ms = Number.isFinite(after) && after > 0 ? after * 1000 : 500 * 2 ** attempt;
+    return new Promise((r) => setTimeout(r, Math.min(ms, MAX_RETRY_WAIT_MS)));
+  };
+
   async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const res = await f(`${base}${path}`, { ...init, headers: { ...auth, ...(init.headers ?? {}) } });
+    const method = (init.method ?? "GET").toUpperCase();
+    const headers = { ...auth, ...((init.headers as Record<string, string>) ?? {}) };
+    // Only requests that are safe to repeat are retried: reads, deletes, and POSTs that carry an idempotency key.
+    const retryable = method !== "POST" || "Idempotency-Key" in headers;
+    let res: Response;
+    for (let attempt = 0; ; attempt++) {
+      res = await f(`${base}${path}`, { ...init, headers });
+      if (!retryable || attempt >= MAX_RETRIES || (res.status !== 429 && res.status !== 503)) break;
+      await pause(res, attempt);
+    }
     const body = res.status === 204 ? {} : await res.json().catch(() => ({}));
     if (!res.ok) {
       const e = (body as { error?: { code?: string; message?: string } }).error ?? {};
@@ -94,12 +113,17 @@ export function createSignSpeak({ apiKey, fetch: f = fetch, base = SIGNSPEAK_BAS
 
     createTranslation(
       fileId: string,
-      { model = "iris.5.glance", hint = SHOP_HINT, idempotencyKey }: { model?: string; hint?: string; idempotencyKey?: string } = {},
+      {
+        model = "iris.5.glance",
+        hint = SHOP_HINT,
+        idempotencyKey = crypto.randomUUID(),
+        metadata,
+      }: { model?: string; hint?: string; idempotencyKey?: string; metadata?: Record<string, string> } = {},
     ): Promise<Translation> {
       return call<Translation>("/sign/translations", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}) },
-        body: JSON.stringify({ model, input: { file_id: fileId }, hint }),
+        headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
+        body: JSON.stringify({ model, input: { file_id: fileId }, hint, ...(metadata ? { metadata } : {}) }),
       });
     },
 

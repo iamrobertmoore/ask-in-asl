@@ -43,7 +43,7 @@ export async function POST(request: Request) {
       await ss.deleteFile(file.id).catch(() => {});
       return jsonError(429, budgetMessage(budget.reason));
     }
-    const job = await ss.createTranslation(file.id, { idempotencyKey: id });
+    const job = await ss.createTranslation(file.id, { idempotencyKey: id, metadata: { app: "ask-in-asl", draft_id: id } });
     const draft: Draft = {
       id, inboxId: inbox, shopId, clipPath, fileId: file.id, translationId: job.id, machineEnglish: null,
       createdAt: new Date().toISOString(),
