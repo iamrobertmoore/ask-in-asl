@@ -1,26 +1,111 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* DeafSpace Room: calm blue-green walls that set off skin and hands, soft light, warm paper text, amber for action. */
+@theme {
+  --color-room: #16404a;
+  --color-room-deep: #0f2f37;
+  --color-wall: #1f5560;
+  --color-wall-lit: #2e6b75;
+  --color-paper: #f3efe6;
+  --color-paper-dim: #c9dcd8;
+  --color-paper-quiet: #a9c6c2;
+  --color-amber: #f2a541;
+  --color-amber-lit: #f7bd6b;
+  --color-coral: #ffb8a6;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* The shop side: paper ground, teal shell. */
+  --color-desk: #f3efe6;
+  --color-sheet: #fbf9f4;
+  --color-rule: #ddd5c6;
+  --color-ink: #16404a;
+  --color-ink-soft: #3f6168;
+  --color-struck: #6b6152;
+  --color-alert: #a3341f;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-shop: var(--font-young-serif), ui-serif, Georgia, serif;
+
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-settle: settle 700ms var(--ease-settle) both;
+  --animate-breathe: breathe 2.6s ease-in-out infinite;
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  @keyframes breathe {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(242 165 65 / 0), 0 18px 40px -18px rgb(5 20 24 / 0.7);
+    }
+    50% {
+      box-shadow: 0 0 0 6px rgb(242 165 65 / 0.28), 0 18px 40px -18px rgb(5 20 24 / 0.7);
+    }
   }
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+}
+
+::selection {
+  background: var(--color-amber);
+  color: var(--color-room);
+}
+
+:where(input, textarea) {
+  caret-color: var(--color-amber);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-amber);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.on-desk :focus-visible {
+  outline-color: var(--color-ink);
+}
+
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 2px;
+}
+
+* {
+  scrollbar-color: var(--color-wall-lit) transparent;
+  scrollbar-width: thin;
+}
+
+.on-desk * {
+  scrollbar-color: var(--color-rule) transparent;
+}
+
+time,
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }

@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { shop } from "@/lib/server";
+import { Recorder } from "./recorder";
+
+export const metadata: Metadata = { title: "Ask a question" };
+
+async function Flow({ searchParams }: { searchParams: PageProps<"/ask">["searchParams"] }) {
+  const sp = await searchParams;
+  const shopId = typeof sp.shop === "string" ? sp.shop : "demo";
+  const s = shop(shopId);
+  if (!s) notFound();
+  return <Recorder shopId={s.id} shopName={s.name} useBlob={!!process.env.BLOB_READ_WRITE_TOKEN} />;
+}
+
+export default function AskPage(props: PageProps<"/ask">) {
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-room" />}>
+      <Flow searchParams={props.searchParams} />
+    </Suspense>
+  );
+}

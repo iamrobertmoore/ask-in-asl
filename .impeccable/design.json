@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T09:01:34.240719+00:00",
+  "title": "Design System: Ask in ASL",
+  "extensions": {
+    "colorMeta": {
+      "room": {
+        "role": "neutral",
+        "displayName": "Room Teal",
+        "canonical": "#16404a",
+        "tonalRamp": [
+          "#1a2e33",
+          "#205c6a",
+          "#2e8599",
+          "#3eacc6",
+          "#6ec0d4",
+          "#9dd4e2",
+          "#c8e7ef",
+          "#eef5f6"
+        ]
+      },
+      "room-deep": {
+        "role": "neutral",
+        "displayName": "Deep Room",
+        "canonical": "#0f2f37",
+        "tonalRamp": [
+          "#192e33",
+          "#1e5c6c",
+          "#2b869c",
+          "#3badc9",
+          "#6bc1d7",
+          "#9bd5e4",
+          "#c7e8f0",
+          "#eef5f7"
+        ]
+      },
+      "wall": {
+        "role": "neutral",
+        "displayName": "Wall",
+        "canonical": "#1f5560",
+        "tonalRamp": [
+          "#1b2e32",
+          "#225c68",
+          "#318596",
+          "#42acc2",
+          "#70c1d1",
+          "#9fd5e0",
+          "#c9e7ee",
+          "#eef5f6"
+        ]
+      },
+      "wall-lit": {
+        "role": "neutral",
+        "displayName": "Lit Wall",
+        "canonical": "#2e6b75",
+        "tonalRamp": [
+          "#1c2d30",
+          "#275a63",
+          "#38838f",
+          "#4ca9b8",
+          "#78beca",
+          "#a3d3db",
+          "#cce6eb",
+          "#eff5f6"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f3efe6",
+        "tonalRamp": [
+          "#2e291e",
+          "#5d4e2d",
+          "#867141",
+          "#ae9356",
+          "#c2ad80",
+          "#d6c8a9",
+          "#e8e0cf",
+          "#f5f3f0"
+        ]
+      },
+      "paper-dim": {
+        "role": "neutral",
+        "displayName": "Dim Paper",
+        "canonical": "#c9dcd8",
+        "tonalRamp": [
+          "#212b29",
+          "#36544d",
+          "#4e7970",
+          "#679d91",
+          "#8db5ac",
+          "#b2cdc7",
+          "#d4e3e0",
+          "#f1f4f3"
+        ]
+      },
+      "paper-quiet": {
+        "role": "neutral",
+        "displayName": "Quiet Paper",
+        "canonical": "#a9c6c2",
+        "tonalRamp": [
+          "#222b2a",
+          "#37534f",
+          "#4f7872",
+          "#699b94",
+          "#8eb4af",
+          "#b2ccc9",
+          "#d4e3e1",
+          "#f1f4f3"
+        ]
+      },
+      "amber": {
+        "role": "primary",
+        "displayName": "Signal Amber",
+        "canonical": "#f2a541",
+        "tonalRamp": [
+          "#3a2912",
+          "#814d09",
+          "#ba6f0d",
+          "#ef9015",
+          "#f3ab4e",
+          "#f7c688",
+          "#fadfbc",
+          "#f9f3ec"
+        ]
+      },
+      "amber-lit": {
+        "role": "primary",
+        "displayName": "Lit Amber",
+        "canonical": "#f7bd6b",
+        "tonalRamp": [
+          "#3b2a12",
+          "#834f07",
+          "#bd730a",
+          "#f29512",
+          "#f5af4c",
+          "#f8c986",
+          "#fbe1bb",
+          "#f9f3eb"
+        ]
+      },
+      "coral": {
+        "role": "error",
+        "displayName": "Coral",
+        "canonical": "#ffb8a6",
+        "tonalRamp": [
+          "#3d190f",
+          "#8a1c00",
+          "#c72800",
+          "#ff3805",
+          "#ff6842",
+          "#ff9980",
+          "#ffc6b8",
+          "#faeeeb"
+        ]
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk",
+        "canonical": "#f3efe6",
+        "tonalRamp": [
+          "#2e291e",
+          "#5d4e2d",
+          "#867141",
+          "#ae9356",
+          "#c2ad80",
+          "#d6c8a9",
+          "#e8e0cf",
+          "#f5f3f0"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "#fbf9f4",
+        "tonalRamp": [
+          "#312b1c",
+          "#655325",
+          "#927735",
+          "#bc9b48",
+          "#cdb475",
+          "#ddcca2",
+          "#ece2cb",
+          "#f6f4ef"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#ddd5c6",
+        "tonalRamp": [
+          "#2c2820",
+          "#564a33",
+          "#7d6b4a",
+          "#a28c62",
+          "#b8a889",
+          "#cfc4af",
+          "#e4ded2",
+          "#f4f3f0"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#16404a",
+        "tonalRamp": [
+          "#1a2e33",
+          "#205c6a",
+          "#2e8599",
+          "#3eacc6",
+          "#6ec0d4",
+          "#9dd4e2",
+          "#c8e7ef",
+          "#eef5f6"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#3f6168",
+        "tonalRamp": [
+          "#212a2c",
+          "#345056",
+          "#4b747c",
+          "#6396a1",
+          "#89b0b8",
+          "#b0cacf",
+          "#d3e1e4",
+          "#f0f3f4"
+        ]
+      },
+      "struck": {
+        "role": "neutral",
+        "displayName": "Struck",
+        "canonical": "#6b6152",
+        "tonalRamp": [
+          "#292723",
+          "#4e473c",
+          "#716656",
+          "#938572",
+          "#ada394",
+          "#c8c1b7",
+          "#e0dcd7",
+          "#f3f2f1"
+        ]
+      },
+      "alert": {
+        "role": "error",
+        "displayName": "Alert",
+        "canonical": "#a3341f",
+        "tonalRamp": [
+          "#361c17",
+          "#742516",
+          "#a73520",
+          "#d7482d",
+          "#e17560",
+          "#eba294",
+          "#f4cbc3",
+          "#f7efed"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The landing hero only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Screen titles and section heads."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "The English under the clip, the signature."
+      },
+      "caption-md": {
+        "displayName": "Caption, medium",
+        "purpose": "The English in the inbox and narrow panels."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The wordmark and button weight."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and inputs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Hints, notes, meta."
+      }
+    },
+    "shadows": [
+      {
+        "name": "button-primary",
+        "value": "0 10px 24px -12px rgb(5 20 24 / 0.8)",
+        "purpose": "The amber primary button."
+      },
+      {
+        "name": "clip",
+        "value": "0 18px 40px -18px rgb(5 20 24 / 0.7)",
+        "purpose": "The clip on the review step."
+      },
+      {
+        "name": "instruction-card",
+        "value": "0 18px 40px -20px rgb(5 20 24 / 0.8)",
+        "purpose": "The lit-wall instruction card."
+      },
+      {
+        "name": "button-desk",
+        "value": "0 8px 20px -12px rgb(22 64 74 / 0.7)",
+        "purpose": "The desk primary button."
+      },
+      {
+        "name": "desk-card",
+        "value": "0 12px 30px -22px rgb(22 64 74 / 0.6)",
+        "purpose": "The message card on the desk."
+      },
+      {
+        "name": "phone-frame",
+        "value": "0 40px 80px -40px rgb(3 14 17 / 0.95)",
+        "purpose": "The phone frame on the landing page."
+      },
+      {
+        "name": "breathe-ring",
+        "value": "0 0 0 6px rgb(242 165 65 / 0.28)",
+        "purpose": "Peak of the breathing amber ring while translating."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-settle",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The settle curve."
+      },
+      {
+        "name": "settle",
+        "value": "700ms, translateY(18px) and blur(6px) to rest, once",
+        "purpose": "New content arriving."
+      },
+      {
+        "name": "breathe",
+        "value": "2.6s ease-in-out infinite",
+        "purpose": "The clip while translation runs; the only loop."
+      },
+      {
+        "name": "control",
+        "value": "200ms; press scale 0.98",
+        "purpose": "Button color and press feedback."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animation and transitions 1ms",
+        "purpose": "prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ],
+    "exceptions": [
+      {
+        "name": "Demo shop page",
+        "scope": "src/app/shop/page.tsx",
+        "values": {
+          "ground": "#efe6d8",
+          "panel": "#f8f3ea",
+          "ink": "#2c2620",
+          "muted": "#5d5247",
+          "knit-trim": "#b4562f",
+          "font": "Young Serif"
+        },
+        "note": "A made-up third-party shop. Not part of the Ask in ASL system; never reuse on Ask in ASL surfaces."
+      }
+    ],
+    "focus": {
+      "room": "3px solid #f2a541, offset 3px",
+      "desk": "3px solid #16404a, offset 3px"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one amber action per view, at thumb reach.",
+      "html": "<button class=\"ds-btn-primary\">Looks right, send <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.5 12h13M12.5 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 24px;border-radius:9999px;font-size:1.0625rem;font-weight:700;cursor:pointer;transition:background-color .2s,color .2s,transform .2s;font-family:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;background:#f2a541;color:#16404a;border:none;box-shadow:0 10px 24px -12px rgb(5 20 24/.8)}.ds-btn-primary:hover{background:#f7bd6b}.ds-btn-primary:focus-visible{outline:3px solid #f2a541;outline-offset:3px;}.ds-btn-primary:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary actions in the room, such as Edit and Sign again.",
+      "html": "<button class=\"ds-btn-ghost\">Edit</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 24px;border-radius:9999px;font-size:1.0625rem;font-weight:700;cursor:pointer;transition:background-color .2s,color .2s,transform .2s;font-family:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;background:#16404a;color:#f3efe6;border:2px solid rgb(243 239 230/.85)}.ds-btn-ghost:hover{background:#2a5059}.ds-btn-ghost:focus-visible{outline:3px solid #f2a541;outline-offset:3px;}.ds-btn-ghost:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Desk Button",
+      "kind": "button",
+      "refersTo": "button-desk",
+      "description": "The shop's primary action on desk paper.",
+      "html": "<button class=\"ds-btn-desk\">Send reply</button>",
+      "css": ".ds-btn-desk{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 24px;border-radius:9999px;font-size:1.0625rem;font-weight:700;cursor:pointer;transition:background-color .2s,color .2s,transform .2s;font-family:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;background:#16404a;color:#f3efe6;border:none;box-shadow:0 8px 20px -12px rgb(22 64 74/.7)}.ds-btn-desk:hover{background:#1f5560}.ds-btn-desk:focus-visible{outline:3px solid #16404a;outline-offset:3px}.ds-btn-desk:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Delete my message, in the room.",
+      "html": "<button class=\"ds-btn-danger\">Delete my message</button>",
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 24px;border-radius:9999px;font-size:1.0625rem;font-weight:700;cursor:pointer;transition:background-color .2s,color .2s,transform .2s;font-family:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;background:#16404a;color:#ffb8a6;border:2px solid #ffb8a6}.ds-btn-danger:hover{background:#3b5658}.ds-btn-danger:focus-visible{outline:3px solid #f2a541;outline-offset:3px;}.ds-btn-danger:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Room Field",
+      "kind": "input",
+      "refersTo": "input-room",
+      "description": "Label, hint, deep-room input with amber focus.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Your email</span><span class=\"ds-field-hint\">The shop replies here.</span><input class=\"ds-input-room\" placeholder=\"you@example.com\"></label>",
+      "css": ".ds-field{display:block;background:#16404a;color:#f3efe6;padding:16px;font-family:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;}.ds-field-label{display:block;font-weight:700;font-size:1rem}.ds-field-hint{display:block;margin-top:2px;font-size:.9rem;color:#c9dcd8}.ds-input-room{display:block;box-sizing:border-box;margin-top:8px;width:100%;min-height:56px;border-radius:1rem;border:2px solid #2e6b75;background:#0f2f37;padding:12px 16px;font-size:1.0625rem;color:#f3efe6;caret-color:#f2a541;font-family:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;}.ds-input-room::placeholder{color:#a9c6c2}.ds-input-room:focus{outline:none;border-color:#f2a541}"
+    },
+    {
+      "name": "Desk Input",
+      "kind": "input",
+      "refersTo": "input-desk",
+      "description": "The shop's reply field on desk paper.",
+      "html": "<textarea class=\"ds-input-desk\" placeholder=\"Write your reply\"></textarea>",
+      "css": ".ds-input-desk{box-sizing:border-box;width:100%;min-height:48px;border-radius:.75rem;border:2px solid #ddd5c6;background:#fbf9f4;padding:12px 16px;font-size:1.0625rem;color:#16404a;font-family:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;}.ds-input-desk::placeholder{color:#6b6152}.ds-input-desk:focus{outline:none;border-color:#16404a}"
+    },
+    {
+      "name": "Option Card",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Choose text only or text and video; amber border when chosen.",
+      "html": "<div class=\"ds-options\"><label class=\"ds-option ds-on\"><input type=\"radio\" name=\"o\" checked> Text only</label><label class=\"ds-option\"><input type=\"radio\" name=\"o\"> Text and video</label></div>",
+      "css": ".ds-options{display:grid;gap:12px;background:#16404a;padding:16px;font-family:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;}.ds-option{display:flex;align-items:flex-start;gap:14px;min-height:80px;box-sizing:border-box;padding:14px 16px;border-radius:1.25rem;border:2px solid #2e6b75;color:#f3efe6;font-weight:700;font-size:1.0625rem;cursor:pointer;transition:background-color .2s}.ds-option:hover{background:rgb(31 85 96/.5)}.ds-option.ds-on{border-color:#f2a541;background:#1f5560}.ds-option input{accent-color:#f2a541}.ds-option:focus-within{outline:3px solid #f2a541;outline-offset:3px;}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Wordmark left, shop name right.",
+      "html": "<header class=\"ds-topbar\"><span class=\"ds-wordmark\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"#f2a541\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 26V14.5a2 2 0 0 1 4 0V19M10 19v-8.5a2 2 0 0 1 4 0V18M6 26c0-2 1.5-3 3.5-3h2.5\"/><path d=\"M26 26V14.5a2 2 0 0 0-4 0V19M22 19v-8.5a2 2 0 0 0-4 0V18M26 26c0-2-1.5-3-3.5-3H20\"/><path d=\"M14 6.5c1.2-.8 2.8-.8 4 0\"/></svg>Ask in ASL</span><span class=\"ds-topbar-right\">To Juniper &amp; Thread</span></header>",
+      "css": ".ds-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:12px 20px;background:#16404a;color:#f3efe6;font-family:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;}.ds-wordmark{display:inline-flex;align-items:center;gap:8px;font-size:1.125rem;font-weight:800;letter-spacing:-.01em}.ds-topbar-right{font-size:.95rem;color:#c9dcd8}"
+    },
+    {
+      "name": "Caption under the hands",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "The signature: the English under the clip, edits in amber, machine words struck.",
+      "html": "<div class=\"ds-caption-wrap\"><div class=\"ds-clip\"></div><p class=\"ds-ask\">Is this what you signed?</p><p class=\"ds-caption\">Hi, do you <del>live in</del> <ins>ship to</ins> New York?</p><p class=\"ds-note\"><span class=\"ds-bar\"></span>Corrected by the signer before sending.</p></div>",
+      "css": ".ds-caption-wrap{background:#16404a;color:#f3efe6;padding:20px;font-family:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;}.ds-clip{aspect-ratio:4/3;border-radius:1.5rem;background:#0f2f37;box-shadow:0 18px 40px -18px rgb(5 20 24/.7);animation:ds-breathe 2.6s ease-in-out infinite}@keyframes ds-breathe{0%,100%{box-shadow:0 0 0 0 rgb(242 165 65/0),0 18px 40px -18px rgb(5 20 24/.7)}50%{box-shadow:0 0 0 6px rgb(242 165 65/.28),0 18px 40px -18px rgb(5 20 24/.7)}}.ds-ask{margin:16px 0 0;font-size:.95rem;color:#c9dcd8}.ds-caption{margin:6px 0 0;font-size:1.625rem;line-height:1.32;font-weight:700}.ds-caption ins{text-decoration:none;color:#f2a541;border-bottom:3px solid #f2a541}.ds-caption del{font-weight:400;color:#a9c6c2;text-decoration-thickness:2px}.ds-note{display:flex;align-items:center;gap:8px;font-size:.95rem;color:#c9dcd8}.ds-bar{display:inline-block;width:20px;height:3px;border-radius:9999px;background:#f2a541}@media (prefers-reduced-motion:reduce){.ds-clip{animation:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The DeafSpace Room",
+    "overview": "The phone is a room built for signing: calm blue-green walls that set off skin and hands, soft light, and the signer always in sightline. Everything is arranged so the clip and the English sit together, the English set like a caption under the hands. The world refuses the support-chat widget (white panel, blue bubbles, video as an attachment) and the camera-app costume.\n\nAmber is the room's one warm signal. It marks the single thing to act on and every word the signer changed, so the signer's correction stays visible wherever the message travels, on their phone, in the shop's inbox and on their own message page. Secondary text is never grey: it is paper tinted toward the walls.\n\nThe shop side inverts the room: paper ground, teal shell. The shop's inbox sits on desk paper under a teal header carrying the same wordmark, so both sides read as one product.",
+    "keyCharacteristics": [
+      "Deep teal field, raised teal panels, warm paper text, one amber.",
+      "One family, Atkinson Hyperlegible Next, with heavy weights for the English.",
+      "Pill buttons at 56px, generous radii, no hairlines in the room.",
+      "The caption under the hands, with amber edits and struck machine words.",
+      "One settle motion when something new arrives; nothing loops but the waiting glow."
+    ],
+    "rules": [
+      {
+        "name": "The One Amber Rule",
+        "body": "Amber marks the single action to take or a word the signer changed. If two amber buttons share a view, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Paper Rule",
+        "body": "Secondary text is paper tinted toward the walls (#c9dcd8, #a9c6c2) in the room and soft ink (#3f6168) on the desk; never a neutral grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Heavy English Rule",
+        "body": "Whatever the signer must check is bold or heavier and at least 1.25rem. Struck machine words drop to regular weight so the eye lands on what was meant.",
+        "section": "typography"
+      },
+      {
+        "name": "The Breathing Clip",
+        "body": "While the translation runs, the clip glows with a 6px amber ring that breathes (2.6s ease-in-out, infinite) on top of its shadow. It is the only looping motion.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Hairline Rule",
+        "body": "The room never uses 1px lines; separation comes from tone and space. The desk inbox may use 1px rule dividers between list rows and above the reply row, because that is the material of an email list.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Settle",
+        "body": "New content (the English arriving, the sent screen, a reply) settles up 18px out of a 6px blur over 700ms on cubic-bezier(0.16, 1, 0.3, 1), once. Under reduced motion all animation and transitions collapse to 1ms.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** keep one amber (#f2a541) action per view, at the foot of the phone column.",
+      "**Do** show the signer's edits in amber with a 3px underline and keep the machine's words struck, wherever the message appears.",
+      "**Do** set the English the signer checks at 700 weight and 1.625rem under the clip (1.25rem in narrow panels).",
+      "**Do** make every tappable control at least 56px tall in the room (48px for desk inputs).",
+      "**Do** use tinted paper (#c9dcd8) for secondary text in the room and soft ink (#3f6168) on the desk.",
+      "**Do** separate room content by tone (room, deep room, wall, lit wall) and space."
+    ],
+    "donts": [
+      "**Don't** build the support-chat widget: no white chat panel, no blue bubbles, no video shown as a file attachment.",
+      "**Don't** dress the recorder as a camera app.",
+      "**Don't** use neutral greys or 1px hairlines in the room.",
+      "**Don't** use amber for decoration or a second competing action.",
+      "**Don't** use Young Serif or the demo shop's palette on Ask in ASL surfaces.",
+      "**Don't** loop motion other than the breathing clip while translation runs."
+    ]
+  }
+}

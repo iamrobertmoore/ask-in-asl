@@ -1,0 +1,672 @@
+"use client";
+// The customer's side: record or upload, wait for the English, check it, choose what goes, send.
+import Link from "next/link";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Caption } from "@/components/caption";
+import {
+  IconAgain,
+  IconCheck,
+  IconClose,
+  IconPlus,
+  IconEdit,
+  IconRecord,
+  IconSend,
+  IconStop,
+  IconText,
+  IconTextVideo,
+  IconUpload,
+} from "@/components/icons";
+import { Button, ButtonLink, Field, TopBar, inputRoom } from "@/components/ui";
+import {
+  clipExtension,
+  newDraftId,
+  recorderMime,
+  sendMessage,
+  startTranslation,
+  uploadClip,
+  waitForEnglish,
+  type SentMessage,
+} from "@/lib/clip-client";
+import { wordDiff, hasEdits } from "@/lib/diff";
+
+/** Same limit the server enforces in lib/messages (which the browser cannot import). */
+const MAX_CLIP_SECONDS = 90;
+
+type Step =
+  | { name: "intro"; problem?: string }
+  | { name: "camera" }
+  | { name: "working"; phase: "uploading" | "reading" }
+  | { name: "review" }
+  | { name: "details" }
+  | { name: "sent"; sent: SentMessage; english: string };
+
+export function Recorder({ shopId, shopName, useBlob }: { shopId: string; shopName: string; useBlob: boolean }) {
+  const [step, setStep] = useState<Step>({ name: "intro" });
+  const [clipUrl, setClipUrl] = useState<string | null>(null);
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [machine, setMachine] = useState("");
+  const [english, setEnglish] = useState("");
+  const abort = useRef<AbortController | null>(null);
+
+  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => () => void (clipUrl && URL.revokeObjectURL(clipUrl)), [clipUrl]);
+
+  const process = useCallback(
+    async (file: Blob, type: string, name?: string) => {
+      const ext = clipExtension(type, name);
+      if (!ext) {
+        setStep({ name: "intro", problem: "That file is not a video this can read. Try MP4, MOV or WebM, or record here." });
+        return;
+      }
+      if (file.size > 200 * 1024 * 1024) {
+        setStep({ name: "intro", problem: "That video is too large. Please keep your question under a minute and a half." });
+        return;
+      }
+      abort.current?.abort();
+      const ctl = new AbortController();
+      abort.current = ctl;
+      setClipUrl(URL.createObjectURL(file));
+      setStep({ name: "working", phase: "uploading" });
+      try {
+        const id = newDraftId();
+        const path = `clips/${id}.${ext}`;
+        await uploadClip(file, path, useBlob, type.split(";")[0] || `video/${ext}`);
+        if (ctl.signal.aborted) return;
+        setStep({ name: "working", phase: "reading" });
+        const { draftId: d } = await startTranslation(path, shopId);
+        setDraftId(d);
+        const text = await waitForEnglish(d, ctl.signal);
+        if (ctl.signal.aborted) return;
+        setMachine(text);
+        setEnglish(text);
+        setStep({ name: "review" });
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return;
+        setStep({ name: "intro", problem: (e as Error).message });
+      }
+    },
+    [shopId, useBlob],
+  );
+
+  const restart = () => {
+    abort.current?.abort();
+    setMachine("");
+    setEnglish("");
+    setDraftId(null);
+    setStep({ name: "camera" });
+  };
+
+  const close = (
+    <Link href="/shop" className="grid size-11 shrink-0 place-items-center rounded-full text-paper-dim hover:bg-wall hover:text-paper">
+      <IconClose size={22} />
+      <span className="sr-only">Close and go back to {shopName}</span>
+    </Link>
+  );
+
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-[30rem] flex-col">
+      <TopBar
+        right={
+          <span className="flex min-w-0 items-center justify-end gap-1">
+            <span className="truncate">To {shopName}</span>
+            {step.name !== "sent" && close}
+          </span>
+        }
+      />
+      {step.name === "intro" && (
+        <Intro
+          shopName={shopName}
+          problem={step.problem}
+          onRecord={() => setStep({ name: "camera" })}
+          onFile={(f) => process(f, f.type, f.name)}
+        />
+      )}
+      {step.name === "camera" && (
+        <Camera
+          onDone={(blob, type) => process(blob, type)}
+          onCancel={(problem) => setStep({ name: "intro", problem })}
+        />
+      )}
+      {step.name === "working" && clipUrl && <Working clipUrl={clipUrl} phase={step.phase} />}
+      {step.name === "review" && clipUrl && (
+        <Review
+          clipUrl={clipUrl}
+          machine={machine}
+          english={english}
+          onChange={setEnglish}
+          onAgain={restart}
+          onNext={() => setStep({ name: "details" })}
+        />
+      )}
+      {step.name === "details" && draftId && (
+        <Details
+          shopName={shopName}
+          machine={machine}
+          english={english}
+          draftId={draftId}
+          onBack={() => setStep({ name: "review" })}
+          onSent={(sent) => setStep({ name: "sent", sent, english })}
+        />
+      )}
+      {step.name === "sent" && <Sent shopName={shopName} sent={step.sent} machine={machine} english={step.english} />}
+    </main>
+  );
+}
+
+/* ---------- Intro: what this is, before the camera is asked for ---------- */
+
+function Intro({
+  shopName,
+  problem,
+  onRecord,
+  onFile,
+}: {
+  shopName: string;
+  problem?: string;
+  onRecord: () => void;
+  onFile: (f: File) => void;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex flex-1 flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+      <Guide />
+      <h1 className="mt-6 text-[1.75rem] leading-[1.2] font-extrabold tracking-[-0.015em] text-balance">
+        Sign your question to {shopName}.
+      </h1>
+      <p className="mt-2 text-[1.0625rem] text-paper-dim">
+        You see the English before anything is sent. They reply by email.
+      </p>
+      {problem && (
+        <p role="alert" className="mt-4 rounded-2xl bg-room-deep px-4 py-3 text-[1rem] font-bold text-coral">
+          {problem}
+        </p>
+      )}
+      <div className="mt-auto flex flex-col gap-3 pt-6 sm:mt-2">
+        <Button onClick={onRecord} className="min-h-16 text-[1.1875rem]">
+          <IconRecord /> Record
+        </Button>
+        <Button variant="ghost" onClick={() => fileRef.current?.click()}>
+          <IconUpload /> Upload a video
+        </Button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="video/*"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) onFile(f);
+          }}
+        />
+        <details className="group mt-2 rounded-2xl bg-wall/60 px-4 py-3 text-[0.95rem] text-paper-dim">
+          <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between font-bold text-paper">
+            What happens to my video
+            <IconPlus size={20} className="shrink-0 text-amber transition-transform group-open:rotate-45" />
+          </summary>
+          <ul className="mt-2 space-y-2 pb-1">
+            <li>Your camera is used for video only. No sound is recorded.</li>
+            <li>
+              To read your signing, the video goes to Sign-Speak. Their terms let them keep videos they receive and use
+              them to improve their models.
+            </li>
+            <li>Nothing goes to {shopName} until you approve the English. You choose whether the video goes too.</li>
+            <li>If you do not send, the video is deleted from Ask in ASL within a day.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  );
+}
+
+/** The instruction slot. A Deaf signer's guide plays here once recorded; until then, three drawn steps. */
+function Guide() {
+  const steps = [
+    { icon: <IconRecord size={30} />, word: "Sign" },
+    { icon: <IconEdit size={30} />, word: "Check" },
+    { icon: <IconSend size={30} />, word: "Send" },
+  ];
+  return (
+    <figure className="relative overflow-hidden rounded-[1.5rem] bg-wall-lit px-5 pt-6 pb-5 shadow-[0_18px_40px_-20px_rgb(5_20_24/0.8)]">
+      <ol className="grid grid-cols-3 gap-2" aria-label="How it works">
+        {steps.map((s, i) => (
+          <li key={s.word} className="flex flex-col items-center gap-2 text-center">
+            <span className="grid size-16 place-items-center rounded-full bg-room text-amber">{s.icon}</span>
+            <span className="text-[1.125rem] font-extrabold">
+              <span className="sr-only">Step {i + 1}: </span>
+              {s.word}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <figcaption className="mt-5 text-center text-[0.9rem] text-paper-dim">Signed instructions are coming soon.</figcaption>
+    </figure>
+  );
+}
+
+/* ---------- Camera: front camera, a visual countdown, a visible clock ---------- */
+
+function Camera({ onDone, onCancel }: { onDone: (b: Blob, type: string) => void; onCancel: (problem?: string) => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const rec = useRef<MediaRecorder | null>(null);
+  const chunks = useRef<Blob[]>([]);
+  const [state, setState] = useState<"asking" | "ready" | "counting" | "recording">("asking");
+  const [count, setCount] = useState(3);
+  const [seconds, setSeconds] = useState(0);
+  // The parent's callbacks change every render; keep the camera from restarting when they do.
+  const done = useRef(onDone);
+  const cancel = useRef(onCancel);
+  useEffect(() => {
+    done.current = onDone;
+    cancel.current = onCancel;
+  });
+
+  useEffect(() => {
+    let live = true;
+    navigator.mediaDevices
+      ?.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
+      .then((s) => {
+        if (!live) return s.getTracks().forEach((t) => t.stop());
+        stream.current = s;
+        if (video.current) video.current.srcObject = s;
+        setState("ready");
+      })
+      .catch(() =>
+        cancel.current("The camera was blocked. Allow it in your browser settings, or upload a video instead."),
+      );
+    if (!navigator.mediaDevices) cancel.current("This browser cannot use the camera here. Please upload a video instead.");
+    return () => {
+      live = false;
+      stream.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
+  const stop = useCallback(() => {
+    if (rec.current?.state === "recording") rec.current.stop();
+  }, []);
+
+  useEffect(() => {
+    if (state === "counting") {
+      if (count === 0) {
+        const s = stream.current;
+        if (!s) return;
+        const mime = recorderMime();
+        const r = new MediaRecorder(s, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 2_500_000 });
+        chunks.current = [];
+        r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
+        r.onstop = () => {
+          const type = r.mimeType || mime || "video/webm";
+          done.current(new Blob(chunks.current, { type }), type);
+        };
+        r.start(1000);
+        rec.current = r;
+        setSeconds(0);
+        setState("recording");
+        return;
+      }
+      const t = setTimeout(() => setCount((c) => c - 1), 800);
+      return () => clearTimeout(t);
+    }
+    if (state === "recording") {
+      if (seconds >= MAX_CLIP_SECONDS) {
+        stop();
+        return;
+      }
+      const t = setTimeout(() => setSeconds((x) => x + 1), 1000);
+      return () => clearTimeout(t);
+    }
+  }, [state, count, seconds, stop]);
+
+  const cancelNow = () => {
+    if (rec.current?.state === "recording") {
+      rec.current.onstop = null;
+      rec.current.stop();
+    }
+    onCancel();
+  };
+
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+  return (
+    <div className="flex flex-1 flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+      <div className="relative flex-1 overflow-hidden rounded-[1.5rem] bg-room-deep">
+        <video ref={video} autoPlay muted playsInline className="absolute inset-0 size-full -scale-x-100 object-cover" />
+        {state === "asking" && (
+          <p className="absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-[1.125rem] font-bold">
+            Allow the camera to start.
+          </p>
+        )}
+        {state === "counting" && (
+          <span
+            key={count}
+            aria-live="assertive"
+            className="absolute inset-0 grid animate-settle place-items-center text-[7rem] leading-none font-extrabold text-paper drop-shadow-[0_4px_18px_rgb(5_20_24/0.7)]"
+          >
+            {count || ""}
+          </span>
+        )}
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+          {state === "recording" ? (
+            <span className="num inline-flex items-center gap-2 rounded-full bg-room/80 px-3 py-1.5 text-[1rem] font-bold">
+              <span className="size-2.5 animate-pulse rounded-full bg-amber" aria-hidden="true" />
+              {clock(seconds)} <span className="font-normal text-paper-dim">of {clock(MAX_CLIP_SECONDS)}</span>
+            </span>
+          ) : (
+            <span className="rounded-full bg-room/80 px-3 py-1.5 text-[0.95rem] text-paper-dim">Face, hands and body in view</span>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-4 pt-5">
+        <Button variant="ghost" className="min-w-24" onClick={cancelNow}>
+          Cancel
+        </Button>
+        {state === "recording" ? (
+          <button
+            type="button"
+            onClick={stop}
+            className="grid size-20 place-items-center rounded-full border-4 border-paper bg-amber text-room transition-transform active:scale-95"
+          >
+            <IconStop size={30} />
+            <span className="sr-only">Stop recording</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={state !== "ready"}
+            onClick={() => {
+              setCount(3);
+              setState("counting");
+            }}
+            className="grid size-20 place-items-center rounded-full border-4 border-paper bg-amber text-room transition-transform active:scale-95 disabled:opacity-50"
+          >
+            <span className="size-8 rounded-full bg-room" aria-hidden="true" />
+            <span className="sr-only">Start recording</span>
+          </button>
+        )}
+        <span className="min-w-24" aria-hidden="true" />
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Working: the clip stays in sight while the English is read ---------- */
+
+function Working({ clipUrl, phase }: { clipUrl: string; phase: "uploading" | "reading" }) {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    const i = setInterval(() => setT((x) => x + 1), 1000);
+    return () => clearInterval(i);
+  }, []);
+  return (
+    <div className="flex flex-1 flex-col px-5">
+      <Clip src={clipUrl} breathing />
+      <div className="mt-7" role="status" aria-live="polite">
+        <p className="text-[1.625rem] leading-tight font-bold">
+          {phase === "uploading" ? "Sending your video…" : "Reading your signing…"}
+        </p>
+        <p className="mt-2 text-[1.0625rem] text-paper-dim">The English appears here.</p>
+        <p className="num mt-3 text-[1rem] text-paper-dim">
+          Usually about 20 seconds{t > 3 ? ` · ${t}s so far` : ""}.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Clip({ src, breathing = false }: { src: string; breathing?: boolean }) {
+  return (
+    <div
+      className={`overflow-hidden rounded-[1.5rem] bg-room-deep shadow-[0_18px_40px_-18px_rgb(5_20_24/0.7)] ${breathing ? "animate-breathe" : ""}`}
+    >
+      <video src={src} autoPlay muted loop playsInline className="aspect-[4/3] max-h-[42dvh] w-full object-cover" aria-label="Your recording" />
+    </div>
+  );
+}
+
+/* ---------- Review: is this what you signed? ---------- */
+
+function Review({
+  clipUrl,
+  machine,
+  english,
+  onChange,
+  onAgain,
+  onNext,
+}: {
+  clipUrl: string;
+  machine: string;
+  english: string;
+  onChange: (s: string) => void;
+  onAgain: () => void;
+  onNext: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const editId = useId();
+  const empty = english.trim().length === 0;
+  const changed = hasEdits(wordDiff(machine, english));
+
+  useEffect(() => {
+    if (editing) {
+      const el = box.current;
+      el?.focus();
+      el?.setSelectionRange(el.value.length, el.value.length);
+    }
+  }, [editing]);
+
+  return (
+    <div className="flex flex-1 flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+      <div className="sticky top-0 z-10 -mx-5 bg-room px-5 pb-2">
+        <Clip src={clipUrl} />
+      </div>
+      <section className="animate-settle pt-4" aria-labelledby="q">
+        <h1 id="q" className="text-[1rem] text-paper-dim">
+          {machine ? "Is this what you signed?" : "No English came back. Type it, or sign again."}
+        </h1>
+        {editing ? (
+          <div className="mt-2">
+            <label htmlFor={editId} className="sr-only">
+              Your message in English
+            </label>
+            <textarea
+              id={editId}
+              ref={box}
+              value={english}
+              onChange={(e) => onChange(e.target.value)}
+              rows={4}
+              maxLength={2000}
+              className={`${inputRoom} text-[1.375rem] leading-snug font-bold`}
+            />
+          </div>
+        ) : (
+          <Caption machine={machine} english={english} className="mt-2" />
+        )}
+        {changed && !editing && (
+          <p className="mt-3 flex items-center gap-2 text-[0.95rem] text-paper-dim">
+            <span className="inline-block h-[3px] w-5 rounded-full bg-amber" aria-hidden="true" />
+            Your changes. The shop sees them marked too.
+          </p>
+        )}
+      </section>
+      <div className="mt-auto flex flex-col gap-3 pt-6">
+        <div className="grid grid-cols-2 gap-3">
+          {editing ? (
+            <Button variant="ghost" className="px-3 whitespace-nowrap" onClick={() => setEditing(false)} disabled={empty}>
+              <IconCheck /> Done
+            </Button>
+          ) : (
+            <Button variant="ghost" className="px-3 whitespace-nowrap" onClick={() => setEditing(true)}>
+              <IconEdit /> Edit
+            </Button>
+          )}
+          <Button variant="ghost" className="px-3 whitespace-nowrap" onClick={onAgain}>
+            <IconAgain /> Sign again
+          </Button>
+        </div>
+        <Button onClick={onNext} disabled={empty} className="min-h-16 text-[1.1875rem]">
+          Looks right <IconSend />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Details: what goes, and where the reply comes back ---------- */
+
+function Details({
+  shopName,
+  machine,
+  english,
+  draftId,
+  onBack,
+  onSent,
+}: {
+  shopName: string;
+  machine: string;
+  english: string;
+  draftId: string;
+  onBack: () => void;
+  onSent: (s: SentMessage) => void;
+}) {
+  const [share, setShare] = useState(false);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      onSent(await sendMessage({ draftId, english, shareClip: share, customerEmail: email, customerName: name.trim() || null }));
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  };
+
+  const options = [
+    {
+      value: false,
+      icon: <IconText size={28} />,
+      title: "Text only",
+      note: "Your video stays with you. It is deleted within a day.",
+    },
+    {
+      value: true,
+      icon: <IconTextVideo size={28} />,
+      title: "Text and video",
+      note: `${shopName} gets a private link to your video for 30 days.`,
+    },
+  ];
+
+  return (
+    <form onSubmit={submit} className="flex flex-1 flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]" noValidate>
+      <button type="button" onClick={onBack} className="-ml-1 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-1 text-paper-dim hover:text-paper">
+        <IconAgain size={18} className="-scale-x-100" /> Back to your English
+      </button>
+      <div className="mt-2 rounded-[1.25rem] bg-wall px-4 py-3">
+        <Caption machine={machine} english={english} size="md" />
+      </div>
+
+      <fieldset className="mt-6">
+        <legend className="text-[1.375rem] font-extrabold">What should {shopName} get?</legend>
+        <div className="mt-3 grid gap-3">
+          {options.map((o) => {
+            const on = share === o.value;
+            return (
+              <label
+                key={o.title}
+                className={`flex min-h-20 cursor-pointer items-start gap-3.5 rounded-[1.25rem] border-2 px-4 py-3.5 transition-colors ${on ? "border-amber bg-wall" : "border-wall-lit hover:bg-wall/50"}`}
+              >
+                <input
+                  type="radio"
+                  name="share"
+                  className="sr-only"
+                  checked={on}
+                  onChange={() => setShare(o.value)}
+                />
+                <span className={`mt-0.5 ${on ? "text-amber" : "text-paper-dim"}`}>{o.icon}</span>
+                <span className="flex-1">
+                  <span className="block text-[1.125rem] font-bold">{o.title}</span>
+                  <span className="block text-[0.95rem] text-paper-dim">{o.note}</span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`mt-1 grid size-6 shrink-0 place-items-center rounded-full border-2 ${on ? "border-amber bg-amber text-room" : "border-paper-quiet"}`}
+                >
+                  {on && <IconCheck size={16} strokeWidth={3} />}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <div className="mt-6 grid gap-4">
+        <Field label="Your email" hint={`${shopName} replies here.`}>
+          <input
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={inputRoom}
+            placeholder="you@example.com"
+          />
+        </Field>
+        <Field label="Your name" hint="Optional.">
+          <input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputRoom} maxLength={80} />
+        </Field>
+      </div>
+
+      {error && (
+        <p role="alert" className="mt-4 rounded-2xl bg-room-deep px-4 py-3 text-[1rem] font-bold text-coral">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-auto pt-6">
+        <Button type="submit" disabled={busy || !email.includes("@")} className="min-h-16 w-full text-[1.1875rem]">
+          {busy ? "Sending…" : <>Send to {shopName} <IconSend /></>}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/* ---------- Sent ---------- */
+
+function Sent({ shopName, sent, machine, english }: { shopName: string; sent: SentMessage; machine: string; english: string }) {
+  const path = new URL(sent.messageUrl).pathname + new URL(sent.messageUrl).hash;
+  return (
+    <div className="flex flex-1 flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+      <div className="animate-settle">
+        <span className="grid size-16 place-items-center rounded-full bg-amber text-room">
+          <IconCheck size={34} strokeWidth={2.6} />
+        </span>
+        <h1 className="mt-5 text-[2rem] leading-tight font-extrabold tracking-[-0.015em]">Sent to {shopName}.</h1>
+        <p className="mt-2 text-[1.0625rem] text-paper-dim">They reply to you by email.</p>
+        <div className="mt-6 rounded-[1.25rem] bg-wall px-4 py-3">
+          <Caption machine={machine} english={english} size="md" />
+        </div>
+        <p className="mt-6 text-[1rem] text-paper-dim">
+          Your message page shows the reply and lets you delete the message. Keep the link: it is the only way in.
+        </p>
+      </div>
+      <div className="mt-auto flex flex-col gap-3 pt-6">
+        <ButtonLink href={path} className="min-h-16 text-[1.1875rem]">
+          Open your message page
+        </ButtonLink>
+        <ButtonLink href="/inbox" variant="ghost">
+          Now play the shop: open its inbox
+        </ButtonLink>
+      </div>
+    </div>
+  );
+}
