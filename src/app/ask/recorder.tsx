@@ -15,7 +15,9 @@ import {
   IconText,
   IconTextVideo,
   IconUpload,
+  MarkHands,
 } from "@/components/icons";
+import { SignedFrame, useSigned } from "@/components/signed-video";
 import { Button, ButtonLink, Field, TopBar, inputRoom } from "@/components/ui";
 import {
   clipExtension,
@@ -130,6 +132,7 @@ export function Recorder({ shopId, shopName, useBlob }: { shopId: string; shopNa
       {step.name === "working" && clipUrl && <Working clipUrl={clipUrl} phase={step.phase} />}
       {step.name === "review" && clipUrl && (
         <Review
+          draftId={draftId}
           clipUrl={clipUrl}
           machine={machine}
           english={english}
@@ -429,6 +432,7 @@ function Clip({ src, breathing = false }: { src: string; breathing?: boolean }) 
 /* ---------- Review: is this what you signed? ---------- */
 
 function Review({
+  draftId,
   clipUrl,
   machine,
   english,
@@ -436,6 +440,7 @@ function Review({
   onAgain,
   onNext,
 }: {
+  draftId: string | null;
   clipUrl: string;
   machine: string;
   english: string;
@@ -449,6 +454,33 @@ function Review({
   const empty = english.trim().length === 0;
   const changed = hasEdits(wordDiff(machine, english));
 
+  // Optional: the English signed back by the avatar, beside the signer's own clip.
+  const [signing, setSigning] = useState(false);
+  const [nonce, setNonce] = useState(0);
+  const [signError, setSignError] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  const signed = useSigned(`/api/drafts/${draftId}/sign`, signing && !!draftId, nonce);
+  const stale = signed.status === "ready" && signed.text !== undefined && signed.text !== english.trim();
+
+  const requestSigning = async () => {
+    if (!draftId || empty) return;
+    setSignError(null);
+    setAsking(true);
+    const res = await fetch(`/api/drafts/${draftId}/sign`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: english }),
+    }).catch(() => null);
+    const body = (await res?.json().catch(() => ({}))) as { error?: string };
+    setAsking(false);
+    if (!res?.ok) {
+      setSignError(body.error ?? "The signed version could not be made. The English above is still yours to check.");
+      return;
+    }
+    setSigning(true);
+    setNonce((n) => n + 1);
+  };
+
   useEffect(() => {
     if (editing) {
       const el = box.current;
@@ -460,7 +492,19 @@ function Review({
   return (
     <div className="flex flex-1 flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
       <div className="sticky top-0 z-10 -mx-5 bg-room px-5 pb-2">
-        <Clip src={clipUrl} />
+        {signing ? (
+          <div className="grid animate-settle grid-cols-2 gap-2">
+            <figure className="relative">
+              <Clip src={clipUrl} />
+              <figcaption className="pointer-events-none absolute top-2 left-2 rounded-full bg-room-deep/80 px-2.5 py-0.5 text-[0.95rem] font-bold text-paper">
+                You
+              </figcaption>
+            </figure>
+            <SignedFrame state={signed} label="The English" compact />
+          </div>
+        ) : (
+          <Clip src={clipUrl} />
+        )}
       </div>
       <section className="animate-settle pt-4" aria-labelledby="q">
         <h1 id="q" className="text-[1rem] text-paper-dim">
@@ -489,6 +533,37 @@ function Review({
             <span className="inline-block h-[3px] w-5 rounded-full bg-amber" aria-hidden="true" />
             Your changes. The shop sees them marked too.
           </p>
+        )}
+        {!editing && machine && (
+          <div className="mt-4">
+            {!signing || stale ? (
+              <button
+                type="button"
+                onClick={requestSigning}
+                disabled={asking || empty}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full text-[1.0625rem] font-bold text-paper underline decoration-paper/50 underline-offset-4 hover:decoration-paper disabled:opacity-55"
+              >
+                <MarkHands size={22} />
+                {asking ? "Asking the avatar…" : stale ? "Sign my new words" : "Watch it in ASL"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSigning(false)}
+                className="inline-flex min-h-11 items-center gap-2 text-[1rem] text-paper-dim underline underline-offset-4 hover:text-paper"
+              >
+                Hide the signed version
+              </button>
+            )}
+            <p className="mt-1 text-[0.95rem] text-paper-dim" role={signError ? "alert" : undefined}>
+              {signError ??
+                (stale
+                  ? "You changed the words since the avatar signed them."
+                  : signing
+                    ? "Sign-Speak's avatar signs the English, so you can check the meaning."
+                    : "Sign-Speak's avatar signs the English back to you.")}
+            </p>
+          </div>
         )}
       </section>
       <div className="mt-auto flex flex-col gap-3 pt-6">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSignSpeak, explain, SignSpeakError, SHOP_HINT } from "@/lib/signspeak";
+import { AVATAR, createSignSpeak, explain, SignSpeakError, SHOP_HINT } from "@/lib/signspeak";
 
 function fakeFetch(routes: Record<string, (init: RequestInit) => [number, unknown]>) {
   const calls: { url: string; init: RequestInit }[] = [];
@@ -51,6 +51,25 @@ describe("Sign-Speak client", () => {
     expect(err).toBeInstanceOf(SignSpeakError);
     expect(err.allowanceSpent).toBe(true);
     expect(explain(err)).toMatch(/allowance/);
+  });
+
+  it("signs English with the v2 avatar on the wall colour, with an idempotency key", async () => {
+    const { f, calls } = fakeFetch({ "POST /sign/generations": () => [202, { id: "slggen_1", status: "queued", output: null }] });
+    const ss = createSignSpeak({ apiKey: "k", fetch: f });
+    const job = await ss.createGeneration("Yes, we ship to New York.", { idempotencyKey: "reply-1" });
+    expect(job.id).toBe("slggen_1");
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({ ...AVATAR, input: { text: "Yes, we ship to New York." } });
+    expect((calls[0].init.headers as Record<string, string>)["Idempotency-Key"]).toBe("reply-1");
+  });
+
+  it("retries a busy generation request because it carries an idempotency key", async () => {
+    let n = 0;
+    const { f } = fakeFetch({
+      "POST /sign/generations": () => (++n === 1 ? [503, { error: { code: "busy" } }] : [202, { id: "slggen_2", status: "queued" }]),
+    });
+    const ss = createSignSpeak({ apiKey: "k", fetch: f });
+    expect((await ss.createGeneration("Hi")).id).toBe("slggen_2");
+    expect(n).toBe(2);
   });
 
   it("refuses to start without a key", () => {

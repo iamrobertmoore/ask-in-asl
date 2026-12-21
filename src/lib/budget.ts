@@ -28,6 +28,20 @@ export async function reserve(s: Store, visitorId: string, seconds: number, now 
   return { ok: true };
 }
 
+/** The avatar costs $0.40 a minute of video against Glance's $0.125, so its seconds count 3.2 times. */
+export const SIGNING_COST_FACTOR = 0.4 / 0.125;
+
+/** About how long the avatar takes to sign some English: roughly 0.35 s a word, never under 3 s. */
+export function signedSeconds(text: string): number {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(3, Math.ceil(words * 0.35));
+}
+
+/** Reserve room to sign some English back, counted against the same daily allowance as translations. */
+export function reserveSigning(s: Store, visitorId: string, text: string, now = new Date()): Promise<BudgetCheck> {
+  return reserve(s, visitorId, Math.ceil(signedSeconds(text) * SIGNING_COST_FACTOR), now);
+}
+
 export function budgetMessage(reason: "demo-allowance" | "visitor-allowance"): string {
   return reason === "demo-allowance"
     ? "This demo has used today's translation allowance. It resets at midnight UTC."

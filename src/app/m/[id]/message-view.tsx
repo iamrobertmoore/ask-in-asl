@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Caption, EditNote } from "@/components/caption";
-import { IconTrash } from "@/components/icons";
+import { IconTrash, MarkHands } from "@/components/icons";
+import { SignedFrame, useSigned } from "@/components/signed-video";
 import { Button, TopBar } from "@/components/ui";
 import type { PublicMessage } from "@/lib/messages";
 
@@ -14,6 +15,44 @@ type State =
   | { kind: "ready"; m: PublicMessage }
   | { kind: "problem"; text: string }
   | { kind: "deleted" };
+
+const PREFER_SIGNED = "aia_prefer_signed_replies";
+
+/** The reply in ASL, by Sign-Speak's avatar. Shown only when the customer asks, and remembered on this device. */
+function SignedReply({ id, token }: { id: string; token: string }) {
+  const remembered = useSyncExternalStore(
+    () => () => {},
+    () => window.localStorage.getItem(PREFER_SIGNED) === "1",
+    () => false,
+  );
+  const [open, setOpen] = useState<boolean | null>(null);
+  const showing = open ?? remembered;
+  const signed = useSigned(`/api/messages/${id}/signed-reply${token ? `?t=${encodeURIComponent(token)}` : ""}`, showing);
+
+  const toggle = (next: boolean) => {
+    setOpen(next);
+    window.localStorage.setItem(PREFER_SIGNED, next ? "1" : "0");
+  };
+
+  return (
+    <div className="mt-3">
+      {showing && <SignedFrame state={signed} label="The reply in ASL" className="mb-2 animate-settle" />}
+      <button
+        type="button"
+        onClick={() => toggle(!showing)}
+        className={`inline-flex min-h-11 items-center gap-2 underline underline-offset-4 ${
+          showing ? "text-[1rem] text-paper-dim hover:text-paper" : "text-[1.0625rem] font-bold text-paper decoration-paper/50 hover:decoration-paper"
+        }`}
+      >
+        {!showing && <MarkHands size={22} />}
+        {showing ? "Hide the signed reply" : "Watch the reply in ASL"}
+      </button>
+      {showing && (
+        <p className="text-[0.95rem] text-paper-dim">Sign-Speak&apos;s avatar signs the shop&apos;s written reply.</p>
+      )}
+    </div>
+  );
+}
 
 const when = (iso: string) =>
   new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
@@ -122,9 +161,12 @@ export function MessageView() {
               )}
             </h2>
             {state.m.reply ? (
-              <p className="mt-2 animate-settle rounded-[1.25rem] bg-paper px-4 py-4 text-[1.1875rem] leading-[1.45] whitespace-pre-line text-room">
-                {state.m.reply.text}
-              </p>
+              <>
+                <p className="mt-2 animate-settle rounded-[1.25rem] bg-paper px-4 py-4 text-[1.1875rem] leading-[1.45] whitespace-pre-line text-room">
+                  {state.m.reply.text}
+                </p>
+                {state.m.reply.signed && <SignedReply id={id} token={token ?? ""} />}
+              </>
             ) : (
               <p className="mt-2 rounded-[1.25rem] border-2 border-dashed border-wall-lit px-4 py-4 text-[1.0625rem] text-paper-dim">
                 No reply yet. It comes to {state.m.customer.email} and shows here too.

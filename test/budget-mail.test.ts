@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { memoryStore } from "@/lib/store";
-import { DAILY_SECONDS, reserve, VISITOR_DAILY_TRANSLATIONS } from "@/lib/budget";
+import { DAILY_SECONDS, reserve, reserveSigning, SIGNING_COST_FACTOR, signedSeconds, VISITOR_DAILY_TRANSLATIONS } from "@/lib/budget";
 import { customerEmail, sendMail, shopEmail } from "@/lib/mail";
 
 describe("budget", () => {
@@ -16,6 +16,25 @@ describe("budget", () => {
     for (let i = 0; i < VISITOR_DAILY_TRANSLATIONS; i++) expect((await reserve(s, "v1", 1, now)).ok).toBe(true);
     expect(await reserve(s, "v1", 1, now)).toEqual({ ok: false, reason: "visitor-allowance" });
     expect((await reserve(s, "v2", 1, now)).ok).toBe(true);
+  });
+});
+
+describe("signing budget", () => {
+  const now = new Date("2026-12-21T12:00:00Z");
+  it("estimates the avatar's length from the words, with a floor", () => {
+    expect(signedSeconds("Hi")).toBe(3);
+    expect(signedSeconds("Yes, we ship to New York. Your blue jacket left on Monday and should arrive by Friday.")).toBe(6);
+  });
+  it("counts avatar seconds at their higher price against the same allowance", async () => {
+    const s = memoryStore();
+    expect(await reserveSigning(s, "v1", "Hi", now)).toEqual({ ok: true });
+    const day = await s.getJSON<{ seconds: number }>("budget/2026-12-21.json");
+    expect(day?.seconds).toBe(Math.ceil(3 * SIGNING_COST_FACTOR));
+  });
+  it("refuses to sign once the demo's allowance is spent", async () => {
+    const s = memoryStore();
+    await reserve(s, "v1", DAILY_SECONDS - 5, now);
+    expect(await reserveSigning(s, "v2", "Hi", now)).toEqual({ ok: false, reason: "demo-allowance" });
   });
 });
 
@@ -46,5 +65,10 @@ describe("mail", () => {
   it("gives the customer the reply and their delete link", () => {
     const e = customerEmail({ shopName: "Demo Shop", question: "Q", reply: "A", messageUrl: "https://x/m/1#t" });
     expect(e.text).toContain("https://x/m/1#t");
+  });
+  it("tells the customer they can watch the reply in ASL when it was signed", () => {
+    const base = { shopName: "Shop", question: "Q?", reply: "A.", messageUrl: "https://x/m/1" };
+    expect(customerEmail({ ...base, signed: true }).text).toMatch(/Watch the reply in ASL/);
+    expect(customerEmail(base).text).not.toMatch(/ASL/);
   });
 });

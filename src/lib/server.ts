@@ -67,16 +67,49 @@ function secret(): string {
   return process.env.LINK_SECRET ?? process.env.SIGNSPEAK_API_KEY ?? "dev-only-secret";
 }
 
-/** A short signature so a clip link in the shop's email works without a login, and only for that message. */
-export function signLink(messageId: string): string {
-  return createHmac("sha256", secret()).update(`clip:${messageId}`).digest("base64url").slice(0, 32);
+/** A short signature so a video link works without a login, and only for that message and that video. */
+export function signLink(messageId: string, purpose: "clip" | "signed-reply" = "clip"): string {
+  return createHmac("sha256", secret()).update(`${purpose}:${messageId}`).digest("base64url").slice(0, 32);
 }
 
-export function verifyLink(messageId: string, sig: string | null): boolean {
+export function verifyLink(messageId: string, sig: string | null, purpose: "clip" | "signed-reply" = "clip"): boolean {
   if (!sig) return false;
-  const a = Buffer.from(signLink(messageId));
+  const a = Buffer.from(signLink(messageId, purpose));
   const b = Buffer.from(sig);
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Where a signed video has got to, in the words the page needs. */
+export async function generationStatus(generationId: string): Promise<"working" | "ready" | "failed"> {
+  const g = await signspeak().getGeneration(generationId);
+  if (g.status === "completed" && g.output) return "ready";
+  if (g.status === "failed" || g.status === "canceled") return "failed";
+  return "working";
+}
+
+/**
+ * Streams an avatar video through this app. Sign-Speak's download link is short-lived and served as
+ * binary/octet-stream, which iPhones will not play, so the bytes come through here as video/mp4,
+ * with the Range requests Safari needs passed along.
+ */
+export async function streamGeneration(generationId: string, request: Request): Promise<Response> {
+  const g = await signspeak().getGeneration(generationId).catch(() => null);
+  if (!g?.output) return jsonError(404, "The signed video is not ready.");
+  const range = request.headers.get("range");
+  const upstream = await fetch(g.output.url, range ? { headers: { Range: range } } : {});
+  if (!upstream.ok || !upstream.body) return jsonError(502, "The signed video could not be loaded.");
+  const headers = new Headers({ "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Cache-Control": "private, max-age=300" });
+  for (const h of ["content-length", "content-range"]) {
+    const v = upstream.headers.get(h);
+    if (v) headers.set(h, v);
+  }
+  return new Response(upstream.body, { status: upstream.status, headers });
+}
+
+/** Best effort: remove an avatar video from Sign-Speak when the message it belongs to is deleted. */
+export async function forgetGeneration(generationId: string): Promise<void> {
+  const g = await signspeak().getGeneration(generationId).catch(() => null);
+  if (g?.output?.file_id) await signspeak().deleteFile(g.output.file_id).catch(() => {});
 }
 
 export function jsonError(status: number, error: string) {

@@ -16,6 +16,8 @@ export interface Draft {
   translationId: string | null;
   machineEnglish: string | null;
   createdAt: string;
+  /** The English signed back by the avatar, if the signer asked to see it. */
+  signedDraft?: { generationId: string; text: string } | null;
 }
 
 export interface Message {
@@ -29,7 +31,8 @@ export interface Message {
   clipPath: string | null;
   customer: { name: string | null; email: string };
   deleteTokenHash: string;
-  reply: { text: string; at: string } | null;
+  /** `signed` is the avatar video of the reply, made when the shop replies. */
+  reply: { text: string; at: string; signed?: { generationId: string } | null } | null;
   delivery: { toShop: "sent" | "demo-inbox" | "failed"; toCustomer: "sent" | "not-yet" | "failed" | "not-configured";
     /** Set only when the shop has its own automation connected. */
     toAutomation?: "sent" | "failed";

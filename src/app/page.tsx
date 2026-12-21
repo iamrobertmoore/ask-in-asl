@@ -69,8 +69,9 @@ export default function Home() {
               <ul className="mt-5 space-y-4 text-[1.0625rem] leading-relaxed">
                 <Point>Record on your phone or upload a clip. Video only, no sound.</Point>
                 <Point>Approve the English, edit it, or sign again. Nothing goes until you say so.</Point>
+                <Point>Not sure the English says what you meant? Sign-Speak&apos;s avatar can sign it back to you.</Point>
                 <Point>Send text only, or text and video. Your choice, every time.</Point>
-                <Point>Your own page shows the reply and deletes the message when you want.</Point>
+                <Point>Your own page shows the reply in writing, signed by the avatar if you want, and deletes the message when you ask.</Point>
               </ul>
             </div>
             <div>

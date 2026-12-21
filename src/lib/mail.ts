@@ -60,14 +60,15 @@ export function shopEmail(o: {
 }
 
 /** The email the customer receives when the shop replies. */
-export function customerEmail(o: { shopName: string; question: string; reply: string; messageUrl: string }): Pick<
+export function customerEmail(o: { shopName: string; question: string; reply: string; messageUrl: string; signed?: boolean }): Pick<
   Mail,
   "subject" | "text" | "html"
 > {
-  const text = `${o.shopName} replied to your question.\n\nYou asked: "${o.question}"\n\nTheir reply: "${o.reply}"\n\nSee or delete your message: ${o.messageUrl}`;
+  const link = o.signed ? "Watch the reply in ASL, or delete your message" : "See or delete your message";
+  const text = `${o.shopName} replied to your question.\n\nYou asked: "${o.question}"\n\nTheir reply: "${o.reply}"\n\n${link}: ${o.messageUrl}`;
   const html = `<p>${esc(o.shopName)} replied to your question.</p>
 <p style="color:#555">You asked: “${esc(o.question)}”</p>
 <blockquote style="font-size:18px;margin:16px 0;padding:12px 16px;border-left:4px solid #222">${esc(o.reply)}</blockquote>
-<p><a href="${esc(o.messageUrl)}">See or delete your message</a></p>`;
+<p><a href="${esc(o.messageUrl)}">${link}</a></p>`;
   return { subject: `${o.shopName} replied to your question`, text, html };
 }

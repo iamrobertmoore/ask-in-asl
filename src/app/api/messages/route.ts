@@ -2,7 +2,7 @@
 import { setTtl } from "@vercel/blob";
 import { shopEmail, sendMail } from "@/lib/mail";
 import { CLIP_DAYS_IF_SHARED, createMessage, draftPath, messagePath, SendInput, type Draft } from "@/lib/messages";
-import { jsonError, shop, signLink, siteUrl, visitorId } from "@/lib/server";
+import { forgetGeneration, jsonError, shop, signLink, siteUrl, visitorId } from "@/lib/server";
 import { store } from "@/lib/store";
 import { approvedPayload, deliverWebhook } from "@/lib/webhook";
 
@@ -18,6 +18,8 @@ export async function POST(request: Request) {
   if (!theShop) return jsonError(404, "That shop was not found.");
 
   const { message, deleteToken } = await createMessage(s, draft, parsed.data);
+  // The signed-back check was only for the signer's review.
+  if (draft.signedDraft) await forgetGeneration(draft.signedDraft.generationId);
   if (message.clipPath && process.env.BLOB_READ_WRITE_TOKEN) {
     await setTtl(message.clipPath, { ttlDays: CLIP_DAYS_IF_SHARED }).catch(() => {});
   }

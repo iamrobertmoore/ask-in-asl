@@ -15,6 +15,14 @@ export interface Translation {
   error: { type?: string; code?: string; message?: string } | null;
 }
 
+/** A signing avatar video made from English text. `output.url` is short-lived: fetch the generation again for a fresh one. */
+export interface Generation {
+  id: string;
+  status: JobStatus;
+  output: { file_id: string; url: string; expires_at: number; mime_type?: string; duration_sec?: number } | null;
+  error: { type?: string; code?: string; message?: string } | null;
+}
+
 export interface SignSpeakFile {
   id: string;
   status: "processing" | "ready" | "rejected";
@@ -49,6 +57,9 @@ export interface ClientOptions {
   fetch?: Fetch;
   base?: string;
 }
+
+/** The avatar and the backdrop: a v2 signer on the app's lit wall colour, which sets off hands and face. */
+export const AVATAR = { model: "slg.3.md", avatar: "v2-subject-1", background: "solid", background_color: "#2E6B75" } as const;
 
 export const SHOP_HINT =
   "A customer's question to a small online shop, about an order, delivery, returns, sizes or a product.";
@@ -129,6 +140,22 @@ export function createSignSpeak({ apiKey, fetch: f = fetch, base = SIGNSPEAK_BAS
 
     getTranslation(id: string): Promise<Translation> {
       return call<Translation>(`/sign/translations/${encodeURIComponent(id)}`);
+    },
+
+    /** Sign English text with the avatar. Runs in the background; poll getGeneration. */
+    createGeneration(
+      text: string,
+      { idempotencyKey = crypto.randomUUID(), metadata }: { idempotencyKey?: string; metadata?: Record<string, string> } = {},
+    ): Promise<Generation> {
+      return call<Generation>("/sign/generations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
+        body: JSON.stringify({ ...AVATAR, input: { text }, ...(metadata ? { metadata } : {}) }),
+      });
+    },
+
+    getGeneration(id: string): Promise<Generation> {
+      return call<Generation>(`/sign/generations/${encodeURIComponent(id)}`);
     },
   };
 }
