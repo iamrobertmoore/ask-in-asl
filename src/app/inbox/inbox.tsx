@@ -71,7 +71,7 @@ export function Inbox() {
                     className={`block w-full border-t border-rule px-5 py-4 text-left transition-colors ${on ? "bg-sheet" : "hover:bg-sheet/60"}`}
                   >
                     <span className="flex items-baseline justify-between gap-3">
-                      <span className="truncate text-[1.0625rem] font-bold">{m.customer.name ?? m.customer.email}</span>
+                      <span className="truncate text-[1.0625rem] font-bold">{m.customer.name ?? m.customer.email ?? "A customer"}</span>
                       <time dateTime={m.createdAt} className="shrink-0 text-[0.875rem] text-ink-soft">
                         {when(m.createdAt)}
                       </time>
@@ -101,7 +101,7 @@ export function Inbox() {
                 The customer signs, checks the English and sends it. You get the approved English, a note if they
                 corrected the translation, and their video only if they chose to share it.
               </p>
-              <p className="mt-3">In a real shop it is an ordinary email. Replying reaches the customer.</p>
+              <p className="mt-3">Reply in writing. The customer reads it on their own page, or watches it in ASL.</p>
             </div>
           )}
         </section>
@@ -159,7 +159,7 @@ function Detail({ m, onBack, onReplied }: { m: PublicMessage; onBack: () => void
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="text-[1.375rem] font-extrabold">
           {m.customer.name ?? "A customer"}{" "}
-          <span className="text-[1rem] font-normal text-ink-soft">{m.customer.email}</span>
+          {m.customer.email && <span className="text-[1rem] font-normal text-ink-soft">{m.customer.email}</span>}
         </h2>
         <time dateTime={m.createdAt} className="text-[0.95rem] text-ink-soft">
           {when(m.createdAt)}
@@ -214,8 +214,13 @@ function Detail({ m, onBack, onReplied }: { m: PublicMessage; onBack: () => void
                 ? `Emailed to ${m.customer.email}.`
                 : m.delivery.toCustomer === "failed"
                   ? "The email did not go out. The customer still sees your reply on their message page."
-                  : "Email is off in this demo. The customer sees your reply on their message page."}
+                  : m.reply.signed
+                    ? "Your reply is on the customer's message page, in writing and in ASL if they want it."
+                    : "Your reply is on the customer's message page."}
             </p>
+            <ButtonLink href={`/m/${m.id}`} variant="desk" className="mt-4">
+              See it as the customer
+            </ButtonLink>
           </div>
         ) : (
           <form onSubmit={reply} className="mt-3">
@@ -237,7 +242,7 @@ function Detail({ m, onBack, onReplied }: { m: PublicMessage; onBack: () => void
               </p>
             )}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[0.9rem] text-ink-soft">Goes to {m.customer.email}.</p>
+              <p className="text-[0.9rem] text-ink-soft">Goes to {m.customer.email ?? "the customer's message page"}.</p>
               <Button type="submit" variant="desk" disabled={busy || !text.trim()}>
                 {busy ? "Sending…" : <>Send reply <IconSend size={20} /></>}
               </Button>
@@ -247,7 +252,7 @@ function Detail({ m, onBack, onReplied }: { m: PublicMessage; onBack: () => void
       </section>
 
       <p className="mt-10 text-[0.9rem] text-ink-soft">
-        In a real shop this arrives as an email, and replying to it reaches the customer.{" "}
+        A shop can also send these to its own tools, such as Slack, with a webhook.{" "}
         <Link href="/" className="font-bold text-ink underline">
           How it works
         </Link>

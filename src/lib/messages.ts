@@ -29,7 +29,8 @@ export interface Message {
   english: string;
   edited: boolean;
   clipPath: string | null;
-  customer: { name: string | null; email: string };
+  /** No email is asked for or kept when this deployment cannot send any. */
+  customer: { name: string | null; email: string | null };
   deleteTokenHash: string;
   /** `signed` is the avatar video of the reply, made when the shop replies. */
   reply: { text: string; at: string; signed?: { generationId: string } | null } | null;
@@ -53,7 +54,7 @@ export const SendInput = z.object({
   draftId: z.string().min(4).max(64),
   english: z.string().trim().min(1, "The message is empty.").max(2000, "Please keep the message under 2,000 characters."),
   shareClip: z.boolean(),
-  customerEmail: z.string().trim().email("Please check the email address."),
+  customerEmail: z.string().trim().email("Please check the email address.").optional().nullable(),
   customerName: z.string().trim().max(80).optional().nullable(),
 });
 export type SendInput = z.infer<typeof SendInput>;
@@ -92,7 +93,7 @@ export async function createMessage(
     english: input.english,
     edited: !sameEnglish(draft.machineEnglish, input.english),
     clipPath: input.shareClip ? draft.clipPath : null,
-    customer: { name: input.customerName || null, email: input.customerEmail },
+    customer: { name: input.customerName || null, email: input.customerEmail || null },
     deleteTokenHash: hashToken(deleteToken),
     reply: null,
     delivery: { toShop: "demo-inbox", toCustomer: "not-yet" },

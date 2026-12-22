@@ -23,6 +23,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/messages/[i
     m.reply!.signed = job ? { generationId: job.id } : null;
   }
   const theShop = shop(m.shopId);
+  const to = m.customer.email;
   const mail = customerEmail({
     shopName: theShop?.name ?? "The shop",
     question: m.english,
@@ -30,7 +31,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/messages/[i
     messageUrl: `${siteUrl(request)}/m/${m.id}`,
     signed: !!m.reply!.signed,
   });
-  const r = await sendMail({ to: m.customer.email, ...mail });
+  const r = to ? await sendMail({ to, ...mail }) : ({ sent: false, reason: "not-configured" } as const);
   m.delivery.toCustomer = r.sent ? "sent" : r.reason === "not-configured" ? "not-configured" : "failed";
   await s.putJSON(messagePath(id), m);
   return Response.json(toPublic(m));

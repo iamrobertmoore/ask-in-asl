@@ -73,7 +73,7 @@ export async function sendMessage(input: {
   draftId: string;
   english: string;
   shareClip: boolean;
-  customerEmail: string;
+  customerEmail: string | null;
   customerName: string | null;
 }): Promise<SentMessage> {
   return json(await fetch("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) }));

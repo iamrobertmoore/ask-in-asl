@@ -16,7 +16,7 @@ export interface ApprovedPayload {
   /** What the machine produced before the signer checked it. */
   machine_english: string;
   edited: boolean;
-  customer: { name: string | null; email: string };
+  customer: { name: string | null; email: string | null };
   clip_url: string | null;
   reply_url: string;
 }

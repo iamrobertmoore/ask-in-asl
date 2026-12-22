@@ -5,7 +5,7 @@ export interface Mail {
   subject: string;
   text: string;
   html?: string;
-  replyTo?: string;
+  replyTo?: string | null;
 }
 
 export type MailResult = { sent: true; id: string } | { sent: false; reason: "not-configured" | "failed"; detail?: string };

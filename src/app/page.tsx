@@ -22,7 +22,7 @@ export default function Home() {
             </h1>
             <p className="mt-6 max-w-[42ch] text-[1.1875rem] leading-relaxed text-paper-dim">
               A button for any shop&apos;s contact page. Deaf customers ask in ASL, see the English before it goes, and
-              get the reply by email. The shop changes nothing about how it works.
+              get the answer in writing or in ASL. The shop just reads and replies.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <ButtonLink id="try" href="/shop" className="min-h-16 px-8 text-[1.1875rem]">
@@ -77,8 +77,8 @@ export default function Home() {
             <div>
               <h2 className="text-[1.75rem] font-extrabold tracking-[-0.015em]">For the shop</h2>
               <ul className="mt-5 space-y-4 text-[1.0625rem] leading-relaxed">
-                <Point>Add one button. Questions arrive in your normal email inbox.</Point>
-                <Point>Reply to the email. It reaches the customer.</Point>
+                <Point>Add one button. Questions arrive in English, in one inbox.</Point>
+                <Point>Reply in writing. The customer reads it, or watches it in ASL.</Point>
                 <Point>Each message says whether the signer corrected the translation.</Point>
                 <Point>Using n8n? An open-source node sends signed questions into your own tools.</Point>
               </ul>

@@ -9,6 +9,7 @@ import {
   IconClose,
   IconPlus,
   IconEdit,
+  IconLink,
   IconRecord,
   IconSend,
   IconStop,
@@ -42,7 +43,18 @@ type Step =
   | { name: "details" }
   | { name: "sent"; sent: SentMessage; english: string };
 
-export function Recorder({ shopId, shopName, useBlob }: { shopId: string; shopName: string; useBlob: boolean }) {
+export function Recorder({
+  shopId,
+  shopName,
+  useBlob,
+  emailOn,
+}: {
+  shopId: string;
+  shopName: string;
+  useBlob: boolean;
+  /** Whether this deployment can send email. Without it, no address is asked for. */
+  emailOn: boolean;
+}) {
   const [step, setStep] = useState<Step>({ name: "intro" });
   const [clipUrl, setClipUrl] = useState<string | null>(null);
   const [draftId, setDraftId] = useState<string | null>(null);
@@ -147,6 +159,7 @@ export function Recorder({ shopId, shopName, useBlob }: { shopId: string; shopNa
           machine={machine}
           english={english}
           draftId={draftId}
+          emailOn={emailOn}
           onBack={() => setStep({ name: "review" })}
           onSent={(sent) => setStep({ name: "sent", sent, english })}
         />
@@ -177,7 +190,7 @@ function Intro({
         Sign your question to {shopName}.
       </h1>
       <p className="mt-2 text-[1.0625rem] text-paper-dim">
-        You see the English before anything is sent. They reply by email.
+        You see the English before anything is sent. The reply comes to your own page.
       </p>
       {problem && (
         <p role="alert" className="mt-4 rounded-2xl bg-room-deep px-4 py-3 text-[1rem] font-bold text-coral">
@@ -596,10 +609,12 @@ function Details({
   machine,
   english,
   draftId,
+  emailOn,
   onBack,
   onSent,
 }: {
   shopName: string;
+  emailOn: boolean;
   machine: string;
   english: string;
   draftId: string;
@@ -617,7 +632,7 @@ function Details({
     setBusy(true);
     setError(null);
     try {
-      onSent(await sendMessage({ draftId, english, shareClip: share, customerEmail: email, customerName: name.trim() || null }));
+      onSent(await sendMessage({ draftId, english, shareClip: share, customerEmail: emailOn ? email : null, customerName: name.trim() || null }));
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
@@ -683,18 +698,20 @@ function Details({
       </fieldset>
 
       <div className="mt-6 grid gap-4">
-        <Field label="Your email" hint={`${shopName} replies here.`}>
-          <input
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className={inputRoom}
-            placeholder="you@example.com"
-          />
-        </Field>
+        {emailOn && (
+          <Field label="Your email" hint={`${shopName} replies here.`}>
+            <input
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputRoom}
+              placeholder="you@example.com"
+            />
+          </Field>
+        )}
         <Field label="Your name" hint="Optional.">
           <input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputRoom} maxLength={80} />
         </Field>
@@ -707,7 +724,7 @@ function Details({
       )}
 
       <div className="mt-auto pt-6">
-        <Button type="submit" disabled={busy || !email.includes("@")} className="min-h-16 w-full text-[1.1875rem]">
+        <Button type="submit" disabled={busy || (emailOn && !email.includes("@"))} className="min-h-16 w-full text-[1.1875rem]">
           {busy ? "Sending…" : <>Send to {shopName} <IconSend /></>}
         </Button>
       </div>
@@ -719,6 +736,15 @@ function Details({
 
 function Sent({ shopName, sent, machine, english }: { shopName: string; sent: SentMessage; machine: string; english: string }) {
   const path = new URL(sent.messageUrl).pathname + new URL(sent.messageUrl).hash;
+  const [copied, setCopied] = useState<"idle" | "yes" | "no">("idle");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(new URL(path, window.location.origin).href);
+      setCopied("yes");
+    } catch {
+      setCopied("no");
+    }
+  };
   return (
     <div className="flex flex-1 flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
       <div className="animate-settle">
@@ -726,13 +752,26 @@ function Sent({ shopName, sent, machine, english }: { shopName: string; sent: Se
           <IconCheck size={34} strokeWidth={2.6} />
         </span>
         <h1 className="mt-5 text-[2rem] leading-tight font-extrabold tracking-[-0.015em]">Sent to {shopName}.</h1>
-        <p className="mt-2 text-[1.0625rem] text-paper-dim">They reply to you by email.</p>
+        <p className="mt-2 text-[1.0625rem] text-paper-dim">Their reply comes to your message page.</p>
         <div className="mt-6 rounded-[1.25rem] bg-wall px-4 py-3">
           <Caption machine={machine} english={english} size="md" />
         </div>
         <p className="mt-6 text-[1rem] text-paper-dim">
-          Your message page shows the reply and lets you delete the message. Keep the link: it is the only way in.
+          You can read the reply there, watch it in ASL, or delete your message. Keep the link so you can come back.
         </p>
+        <button
+          type="button"
+          onClick={copy}
+          className="mt-1 inline-flex min-h-11 items-center gap-2 text-[1.0625rem] font-bold text-paper underline decoration-paper/50 underline-offset-4 hover:decoration-paper"
+        >
+          {copied === "yes" ? <IconCheck size={22} /> : <IconLink size={22} />}
+          <span aria-live="polite">{copied === "yes" ? "Link copied" : "Copy the link"}</span>
+        </button>
+        {copied === "no" && (
+          <p role="alert" className="text-[0.95rem] text-paper-dim">
+            Your browser did not allow copying. Open your message page and save it from there.
+          </p>
+        )}
       </div>
       <div className="mt-auto flex flex-col gap-3 pt-6">
         <ButtonLink href={path} className="min-h-16 text-[1.1875rem]">

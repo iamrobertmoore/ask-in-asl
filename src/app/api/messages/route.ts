@@ -1,6 +1,6 @@
 // The signer approved the English: create the message and deliver it to the shop.
 import { setTtl } from "@vercel/blob";
-import { shopEmail, sendMail } from "@/lib/mail";
+import { mailConfigured, shopEmail, sendMail } from "@/lib/mail";
 import { CLIP_DAYS_IF_SHARED, createMessage, draftPath, messagePath, SendInput, type Draft } from "@/lib/messages";
 import { forgetGeneration, jsonError, shop, signLink, siteUrl, visitorId } from "@/lib/server";
 import { store } from "@/lib/store";
@@ -17,7 +17,10 @@ export async function POST(request: Request) {
   const theShop = shop(draft.shopId);
   if (!theShop) return jsonError(404, "That shop was not found.");
 
-  const { message, deleteToken } = await createMessage(s, draft, parsed.data);
+  // Where email works, the reply needs an address. Where it does not, no address is kept.
+  const emailOn = mailConfigured();
+  if (emailOn && !parsed.data.customerEmail) return jsonError(400, "Please add your email, so the shop can reply.");
+  const { message, deleteToken } = await createMessage(s, draft, { ...parsed.data, customerEmail: emailOn ? parsed.data.customerEmail : null });
   // The signed-back check was only for the signer's review.
   if (draft.signedDraft) await forgetGeneration(draft.signedDraft.generationId);
   if (message.clipPath && process.env.BLOB_READ_WRITE_TOKEN) {

@@ -81,6 +81,13 @@ describe("messages", () => {
     expect(toPublic(m!).reply?.text).toBe("Yes, we ship to all 50 states.");
   });
 
+  it("sends without an email address and keeps none", async () => {
+    const s = await setup();
+    const input = SendInput.parse({ draftId: "drf_1", english: "Hi", shareClip: false, customerEmail: null });
+    const { message } = await createMessage(s, draft(), input);
+    expect(message.customer).toEqual({ name: null, email: null });
+  });
+
   it("validates the send form in plain words", () => {
     const r = SendInput.safeParse({ draftId: "drf_1", english: " ", shareClip: false, customerEmail: "nope" });
     expect(r.success).toBe(false);

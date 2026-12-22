@@ -169,7 +169,7 @@ export function MessageView() {
               </>
             ) : (
               <p className="mt-2 rounded-[1.25rem] border-2 border-dashed border-wall-lit px-4 py-4 text-[1.0625rem] text-paper-dim">
-                No reply yet. It comes to {state.m.customer.email} and shows here too.
+                {state.m.customer.email ? `No reply yet. It comes to ${state.m.customer.email} and shows here too.` : "No reply yet. It shows here when the shop answers."}
               </p>
             )}
           </section>
@@ -178,7 +178,7 @@ export function MessageView() {
             {confirming ? (
               <div className="rounded-[1.25rem] bg-room-deep p-4">
                 <p className="text-[1.0625rem] font-bold">Delete this message and its video?</p>
-                <p className="mt-1 text-[0.95rem] text-paper-dim">This cannot be undone. The shop keeps any email it already got.</p>
+                <p className="mt-1 text-[0.95rem] text-paper-dim">This cannot be undone. The shop keeps any copy it already saved.</p>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <Button variant="ghost" onClick={() => setConfirming(false)} disabled={busy}>
                     Keep it

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { mailConfigured } from "@/lib/mail";
 import { shop } from "@/lib/server";
 import { Recorder } from "./recorder";
 
@@ -11,7 +12,7 @@ async function Flow({ searchParams }: { searchParams: PageProps<"/ask">["searchP
   const shopId = typeof sp.shop === "string" ? sp.shop : "demo";
   const s = shop(shopId);
   if (!s) notFound();
-  return <Recorder shopId={s.id} shopName={s.name} useBlob={!!process.env.BLOB_READ_WRITE_TOKEN} />;
+  return <Recorder shopId={s.id} shopName={s.name} useBlob={!!process.env.BLOB_READ_WRITE_TOKEN} emailOn={mailConfigured()} />;
 }
 
 export default function AskPage(props: PageProps<"/ask">) {
