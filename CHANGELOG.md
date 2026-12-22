@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Tested in Safari on an iPhone 17 simulator. The review and send buttons stay in view above Safari's address bar, labels no longer cover the signing avatar, and a phone with no usable camera is told so.
 - Email is optional. Where no mail service is configured, as on the hosted demo, the app no longer asks for or keeps an email address, and the reply arrives on the customer's own page. The sent screen can copy that page's link, and the shop inbox links to the customer's view after replying.
 - Signed replies: when the shop replies, Sign-Speak's avatar (slg.3.md) signs it, and the customer can watch it on their message page beside the written reply. The choice is remembered on their device. The avatar video is streamed through the app as video/mp4 with Range support so iPhones play it, and deleted from Sign-Speak when the customer deletes the message.
 - "Watch it in ASL" on the review step: the avatar signs the English back beside the customer's own clip, so they can check the meaning in sign before approving. Editing the words offers a fresh signing. Avatar seconds count against the daily allowance at their own price.

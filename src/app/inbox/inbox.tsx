@@ -229,7 +229,7 @@ function Detail({ m, onBack, onReplied }: { m: PublicMessage; onBack: () => void
             </label>
             <textarea
               id="reply-text"
-              rows={5}
+              rows={3}
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={4000}

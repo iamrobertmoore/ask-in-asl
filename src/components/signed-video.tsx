@@ -58,32 +58,33 @@ export function SignedFrame({
   compact?: boolean;
 }) {
   return (
-    <figure className={`relative overflow-hidden rounded-[1.25rem] bg-wall-lit ${className}`}>
-      {state.status === "ready" ? (
-        <video
-          key={state.videoUrl}
-          src={state.videoUrl}
-          autoPlay
-          muted
-          loop
-          playsInline
-          controls={!compact}
-          className="aspect-[4/3] w-full bg-wall-lit object-cover object-top"
-          aria-label={label}
-        />
-      ) : (
-        <div
-          className={`grid aspect-[4/3] w-full place-items-center px-3 text-center ${state.status === "working" ? "animate-breathe" : ""}`}
-          role="status"
-        >
-          <p className={`${compact ? "text-[0.95rem]" : "text-[1.0625rem]"} font-bold text-paper`}>
-            {state.status === "failed" ? (compact ? "Could not sign it." : state.error) : "Signing it…"}
-          </p>
-        </div>
-      )}
-      <figcaption className="pointer-events-none absolute top-2 left-2 rounded-full bg-room-deep/80 px-2.5 py-0.5 text-[0.95rem] font-bold text-paper">
-        {label}
-      </figcaption>
+    <figure className={className}>
+      <div className="overflow-hidden rounded-[1.25rem] bg-wall-lit">
+        {state.status === "ready" ? (
+          <video
+            key={state.videoUrl}
+            src={state.videoUrl}
+            autoPlay
+            muted
+            loop
+            playsInline
+            controls={!compact}
+            className="aspect-[4/3] w-full bg-wall-lit object-cover object-top"
+            aria-label={label}
+          />
+        ) : (
+          <div
+            className={`grid aspect-[4/3] w-full place-items-center px-3 text-center ${state.status === "working" ? "animate-breathe" : ""}`}
+            role="status"
+          >
+            <p className={`${compact ? "text-[0.95rem]" : "text-[1.0625rem]"} font-bold text-paper`}>
+              {state.status === "failed" ? (compact ? "Could not sign it." : state.error) : "Signing it…"}
+            </p>
+          </div>
+        )}
+      </div>
+      {/* Below the video, never over it: the face and hands carry the meaning. */}
+      {compact && <figcaption className="mt-1.5 text-center text-[0.95rem] font-bold text-paper">{label}</figcaption>}
     </figure>
   );
 }

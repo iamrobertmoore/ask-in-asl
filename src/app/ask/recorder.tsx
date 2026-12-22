@@ -290,8 +290,12 @@ function Camera({ onDone, onCancel }: { onDone: (b: Blob, type: string) => void;
         if (video.current) video.current.srcObject = s;
         setState("ready");
       })
-      .catch(() =>
-        cancel.current("The camera was blocked. Allow it in your browser settings, or upload a video instead."),
+      .catch((e: unknown) =>
+        cancel.current(
+          (e as DOMException)?.name === "NotAllowedError"
+            ? "The camera was blocked. Allow it in your browser settings, or upload a video instead."
+            : "No camera could be opened here. Please upload a video instead.",
+        ),
       );
     if (!navigator.mediaDevices) cancel.current("This browser cannot use the camera here. Please upload a video instead.");
     return () => {
@@ -437,7 +441,7 @@ function Clip({ src, breathing = false }: { src: string; breathing?: boolean }) 
     <div
       className={`overflow-hidden rounded-[1.5rem] bg-room-deep shadow-[0_18px_40px_-18px_rgb(5_20_24/0.7)] ${breathing ? "animate-breathe" : ""}`}
     >
-      <video src={src} autoPlay muted loop playsInline className="aspect-[4/3] max-h-[42dvh] w-full object-cover" aria-label="Your recording" />
+      <video src={src} autoPlay muted loop playsInline className="aspect-[4/3] max-h-[32dvh] w-full object-cover" aria-label="Your recording" />
     </div>
   );
 }
@@ -503,15 +507,13 @@ function Review({
   }, [editing]);
 
   return (
-    <div className="flex flex-1 flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+    <div className="flex flex-1 flex-col px-5">
       <div className="sticky top-0 z-10 -mx-5 bg-room px-5 pb-2">
         {signing ? (
           <div className="grid animate-settle grid-cols-2 gap-2">
-            <figure className="relative">
+            <figure>
               <Clip src={clipUrl} />
-              <figcaption className="pointer-events-none absolute top-2 left-2 rounded-full bg-room-deep/80 px-2.5 py-0.5 text-[0.95rem] font-bold text-paper">
-                You
-              </figcaption>
+              <figcaption className="mt-1.5 text-center text-[0.95rem] font-bold text-paper">You</figcaption>
             </figure>
             <SignedFrame state={signed} label="The English" compact />
           </div>
@@ -579,7 +581,7 @@ function Review({
           </div>
         )}
       </section>
-      <div className="mt-auto flex flex-col gap-3 pt-6">
+      <div className="z-10 -mx-5 mt-auto flex flex-col gap-3 bg-room px-5 pt-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] [@media(min-height:640px)]:sticky [@media(min-height:640px)]:bottom-0">
         <div className="grid grid-cols-2 gap-3">
           {editing ? (
             <Button variant="ghost" className="px-3 whitespace-nowrap" onClick={() => setEditing(false)} disabled={empty}>
@@ -655,7 +657,7 @@ function Details({
   ];
 
   return (
-    <form onSubmit={submit} className="flex flex-1 flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]" noValidate>
+    <form onSubmit={submit} className="flex flex-1 flex-col px-5" noValidate>
       <button type="button" onClick={onBack} className="-ml-1 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-1 text-paper-dim hover:text-paper">
         <IconAgain size={18} className="-scale-x-100" /> Back to your English
       </button>
@@ -663,8 +665,8 @@ function Details({
         <Caption machine={machine} english={english} size="md" />
       </div>
 
-      <fieldset className="mt-6">
-        <legend className="text-[1.375rem] font-extrabold">What should {shopName} get?</legend>
+      <div role="radiogroup" aria-labelledby="share-label" className="mt-6">
+        <h2 id="share-label" className="text-[1.375rem] leading-tight font-extrabold text-balance">What should the shop get?</h2>
         <div className="mt-3 grid gap-3">
           {options.map((o) => {
             const on = share === o.value;
@@ -695,7 +697,7 @@ function Details({
             );
           })}
         </div>
-      </fieldset>
+      </div>
 
       <div className="mt-6 grid gap-4">
         {emailOn && (
@@ -712,7 +714,7 @@ function Details({
             />
           </Field>
         )}
-        <Field label="Your name" hint="Optional.">
+        <Field label="Your name (optional)">
           <input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputRoom} maxLength={80} />
         </Field>
       </div>
@@ -723,7 +725,7 @@ function Details({
         </p>
       )}
 
-      <div className="mt-auto pt-6">
+      <div className="sticky bottom-0 z-10 -mx-5 mt-auto bg-room px-5 pt-4 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
         <Button type="submit" disabled={busy || (emailOn && !email.includes("@"))} className="min-h-16 w-full text-[1.1875rem]">
           {busy ? "Sending…" : <>Send to {shopName} <IconSend /></>}
         </Button>
