@@ -21,8 +21,8 @@ export default function Home() {
               Sign your question. Check the English. Send.
             </h1>
             <p className="mt-6 max-w-[42ch] text-[1.1875rem] leading-relaxed text-paper-dim">
-              A button for any shop&apos;s contact page. Deaf customers ask in ASL, see the English before it goes, and
-              get the answer in writing or in ASL. The shop just reads and replies.
+              A button for any shop&apos;s contact page. Deaf customers ask in ASL and check the English before it goes.
+              The answer comes back in writing or in ASL.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <ButtonLink id="try" href="/shop" className="min-h-16 px-8 text-[1.1875rem]">
@@ -42,7 +42,7 @@ export default function Home() {
                 Why the signer checks the English first
               </h2>
               <p className="mt-5 max-w-[46ch] text-[1.0625rem] leading-relaxed text-paper-dim">
-                Our first test, on 19 December, used a five-second clip of Sign-Speak&apos;s own signing avatar. The
+                The first test, on 19 December, used a five-second clip of Sign-Speak&apos;s own signing avatar. The
                 English came back with high confidence, one wrong phrase and one missing word. Sent straight to a shop,
                 it would have asked the wrong thing. Here the signer sees it, fixes it or signs again, and the shop sees
                 what was corrected.
@@ -142,7 +142,7 @@ function Point({ children }: { children: React.ReactNode }) {
 function Phone() {
   return (
     <figure className="mx-auto w-full max-w-[22rem]">
-      <div className="rounded-[2.5rem] border-[10px] border-room-deep bg-room p-4 shadow-[0_40px_80px_-40px_rgb(3_14_17/0.95)]">
+      <div className="rounded-[2.5rem] border-[10px] border-room-deep bg-room p-4 shadow-phone">
         <div className="flex items-center justify-between gap-2 px-1 pb-3 text-[0.8rem] text-paper-dim">
           <span className="font-extrabold text-paper">Ask in ASL</span>
           <span className="flex items-center gap-1.5">
@@ -180,8 +180,7 @@ function Phone() {
         </span>
       </div>
       <figcaption className="mt-3 text-center text-[0.875rem] text-paper-dim">
-        Example message. The signer&apos;s fixes are in amber. Video: Sign-Speak&apos;s generated avatar, until a Deaf
-        signer&apos;s footage is ready.
+        Example message, signed by Sign-Speak&apos;s generated avatar. The fixes are in amber.
       </figcaption>
     </figure>
   );

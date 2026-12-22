@@ -237,7 +237,7 @@ function Intro({
   );
 }
 
-/** The instruction slot. A Deaf signer's guide plays here once recorded; until then, three drawn steps. */
+/** The instruction slot. A signed guide plays here once recorded; until then, three drawn steps. */
 function Guide() {
   const steps = [
     { icon: <IconRecord size={30} />, word: "Sign" },
@@ -245,7 +245,7 @@ function Guide() {
     { icon: <IconSend size={30} />, word: "Send" },
   ];
   return (
-    <figure className="relative overflow-hidden rounded-[1.5rem] bg-wall-lit px-5 pt-6 pb-5 shadow-[0_18px_40px_-20px_rgb(5_20_24/0.8)]">
+    <figure className="relative overflow-hidden rounded-[1.5rem] bg-wall-lit px-5 pt-6 pb-5 shadow-clip">
       <ol className="grid grid-cols-3 gap-2" aria-label="How it works">
         {steps.map((s, i) => (
           <li key={s.word} className="flex flex-col items-center gap-2 text-center">
@@ -363,7 +363,7 @@ function Camera({ onDone, onCancel }: { onDone: (b: Blob, type: string) => void;
           <span
             key={count}
             aria-live="assertive"
-            className="absolute inset-0 grid animate-settle place-items-center text-[7rem] leading-none font-extrabold text-paper drop-shadow-[0_4px_18px_rgb(5_20_24/0.7)]"
+            className="absolute inset-0 grid animate-settle place-items-center text-[7rem] leading-none font-extrabold text-paper drop-shadow-count"
           >
             {count || ""}
           </span>
@@ -429,19 +429,33 @@ function Working({ clipUrl, phase }: { clipUrl: string; phase: "uploading" | "re
         </p>
         <p className="mt-2 text-[1.0625rem] text-paper-dim">The English appears here.</p>
         <p className="num mt-3 text-[1rem] text-paper-dim">
-          Usually about 20 seconds{t > 3 ? ` · ${t}s so far` : ""}.
+          Usually about 20 seconds{t > 3 ? `. ${t} seconds so far` : ""}.
         </p>
       </div>
     </div>
   );
 }
 
-function Clip({ src, breathing = false }: { src: string; breathing?: boolean }) {
+/** The signer's clip. An upright phone clip is shown whole: cropping it could cut off hands, and hands carry the meaning. */
+function Clip({ src, breathing = false, half = false }: { src: string; breathing?: boolean; half?: boolean }) {
+  const [upright, setUpright] = useState(false);
+  const shape = !upright
+    ? "aspect-[4/3] max-h-[32dvh] object-cover"
+    : half
+      ? "aspect-[3/4] max-h-[36dvh] object-contain"
+      : "h-[36dvh] object-contain";
   return (
-    <div
-      className={`overflow-hidden rounded-[1.5rem] bg-room-deep shadow-[0_18px_40px_-18px_rgb(5_20_24/0.7)] ${breathing ? "animate-breathe" : ""}`}
-    >
-      <video src={src} autoPlay muted loop playsInline className="aspect-[4/3] max-h-[32dvh] w-full object-cover" aria-label="Your recording" />
+    <div className={`overflow-hidden rounded-[1.5rem] bg-room-deep shadow-clip ${breathing ? "animate-breathe" : ""}`}>
+      <video
+        src={src}
+        autoPlay
+        muted
+        loop
+        playsInline
+        onLoadedMetadata={(e) => setUpright(e.currentTarget.videoHeight > e.currentTarget.videoWidth)}
+        className={`w-full ${shape}`}
+        aria-label="Your recording"
+      />
     </div>
   );
 }
@@ -510,9 +524,9 @@ function Review({
     <div className="flex flex-1 flex-col px-5">
       <div className="sticky top-0 z-10 -mx-5 bg-room px-5 pb-2">
         {signing ? (
-          <div className="grid animate-settle grid-cols-2 gap-2">
+          <div className="grid animate-settle grid-cols-2 items-end gap-2">
             <figure>
-              <Clip src={clipUrl} />
+              <Clip src={clipUrl} half />
               <figcaption className="mt-1.5 text-center text-[0.95rem] font-bold text-paper">You</figcaption>
             </figure>
             <SignedFrame state={signed} label="The English" compact />

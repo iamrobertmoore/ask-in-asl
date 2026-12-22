@@ -181,7 +181,7 @@ Numbers and times use tabular figures.
 **The Heavy English Rule.** Whatever the signer must check is bold or heavier and at least 1.25rem. Struck machine words drop to regular weight so the eye lands on what was meant.
 
 ## Layout
-Phone surfaces are a single centered column (max 30rem) with 20px side gutters, safe-area padding at top and bottom, and the primary action at the foot of the column within thumb reach. The clip sits at the top of the review step at 4:3, capped at 32% of the viewport height, and the actions stay pinned to the foot of the screen so a phone browser's own bar never covers them. Labels go below a signed video, never over it. Desktop pages use a 72rem container with 20px gutters (32px from md), two-column grids from md (landing 1.1fr/0.9fr, inbox 22rem list beside the message). Rhythm runs on 12px gaps inside groups, 16 to 24px between groups, and 80px between landing bands. Landing bands alternate room, deep room and wall rather than using dividers.
+Phone surfaces are a single centered column (max 30rem) with 20px side gutters, safe-area padding at top and bottom, and the primary action at the foot of the column within thumb reach. The clip sits at the top of the review step at 4:3, capped at 32% of the viewport height; an upright phone clip is shown whole at 36% instead, because a crop could cut off hands, and the actions stay pinned to the foot of the screen so a phone browser's own bar never covers them. Labels go below a signed video, never over it. Desktop pages use a 72rem container with 20px gutters (32px from md), two-column grids from md (landing 1.1fr/0.9fr, inbox 22rem list beside the message). Rhythm runs on 12px gaps inside groups, 16 to 24px between groups, and 80px between landing bands. Landing bands alternate room, deep room and wall rather than using dividers.
 
 ## Elevation & Depth
 Depth is tonal first: wells go darker (deep room), raised things go lighter (wall, lit wall). Soft, low-hanging teal-black shadows add lift only to the clip, primary buttons and feature panels.
@@ -189,8 +189,7 @@ Depth is tonal first: wells go darker (deep room), raised things go lighter (wal
 **Shadow Vocabulary**
 - `0 10px 24px -12px rgb(5 20 24 / 0.8)`: the amber primary button.
 - `0 18px 40px -18px rgb(5 20 24 / 0.7)`: the clip on the review step.
-- `0 8px 20px -12px rgb(22 64 74 / 0.7)`: the desk primary button.
-- `0 12px 30px -22px rgb(22 64 74 / 0.6)`: the message card on the desk.
+- `0 12px 30px -22px rgb(22 64 74 / 0.6)`: the desk primary button and the message card on the desk.
 - `0 40px 80px -40px rgb(3 14 17 / 0.95)`: the phone frame on the landing page.
 
 **The Breathing Clip.** While the translation runs, the clip glows with a 6px amber ring that breathes (2.6s ease-in-out, infinite) on top of its shadow. It is the only looping motion.

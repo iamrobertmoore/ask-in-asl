@@ -8,9 +8,9 @@ const base =
 
 const variants = {
   primary:
-    "bg-amber text-room shadow-[0_10px_24px_-12px_rgb(5_20_24/0.8)] hover:bg-amber-lit disabled:hover:bg-amber",
+    "bg-amber text-room shadow-button hover:bg-amber-lit disabled:hover:bg-amber",
   ghost: "border-2 border-paper/85 text-paper hover:bg-paper/10",
-  desk: "bg-ink text-paper hover:bg-wall shadow-[0_8px_20px_-12px_rgb(22_64_74/0.7)]",
+  desk: "bg-ink text-paper hover:bg-wall shadow-sheet",
   deskGhost: "border-2 border-ink/80 text-ink hover:bg-ink/5",
   danger: "border-2 border-coral text-coral hover:bg-coral/10",
 };

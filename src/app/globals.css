@@ -22,6 +22,24 @@
   --color-struck: #6b6152;
   --color-alert: #a3341f;
 
+  /* The demo shop's own site: oat paper, brown wool, a rust stitch. */
+  --color-oat: #efe6d8;
+  --color-oat-sheet: #f8f3ea;
+  --color-oat-rule: #d9cbb6;
+  --color-wool: #2c2620;
+  --color-wool-lit: #4a3f35;
+  --color-wool-soft: #5d5247;
+  --color-stitch: #b4562f;
+
+  --color-shade: rgb(5 20 24 / 0.7);
+  --color-glow: rgb(242 165 65 / 0.28);
+  --shadow-clip: 0 18px 40px -18px var(--color-shade);
+  --shadow-button: 0 10px 24px -12px rgb(5 20 24 / 0.8);
+  --shadow-panel: 0 22px 44px -24px rgb(22 64 74 / 0.9);
+  --shadow-sheet: 0 12px 30px -22px rgb(22 64 74 / 0.6);
+  --shadow-phone: 0 40px 80px -40px rgb(3 14 17 / 0.95);
+  --drop-shadow-count: 0 4px 18px var(--color-shade);
+
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
   --font-shop: var(--font-young-serif), ui-serif, Georgia, serif;
 
@@ -44,12 +62,17 @@
   @keyframes breathe {
     0%,
     100% {
-      box-shadow: 0 0 0 0 rgb(242 165 65 / 0), 0 18px 40px -18px rgb(5 20 24 / 0.7);
+      box-shadow: 0 0 0 0 transparent, var(--shadow-clip);
     }
     50% {
-      box-shadow: 0 0 0 6px rgb(242 165 65 / 0.28), 0 18px 40px -18px rgb(5 20 24 / 0.7);
+      box-shadow: 0 0 0 6px var(--color-glow), var(--shadow-clip);
     }
   }
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 html {

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 const field =
-  "mt-1.5 w-full rounded-xl border-2 border-[#d9cbb6] bg-white/70 px-4 py-3 text-[1.0625rem] text-[#2c2620] focus:border-[#2c2620] focus:outline-none";
+  "mt-1.5 w-full rounded-xl border-2 border-oat-rule bg-white/70 px-4 py-3 text-[1.0625rem] text-wool focus:border-wool focus:outline-none";
 
 export function ContactForm() {
   const [tried, setTried] = useState(false);
@@ -25,12 +25,12 @@ export function ContactForm() {
       </label>
       <button
         type="submit"
-        className="min-h-13 rounded-full bg-[#2c2620] px-6 text-[1.0625rem] font-bold text-[#f8f3ea] transition-colors hover:bg-[#4a3f35]"
+        className="min-h-13 rounded-full bg-wool px-6 text-[1.0625rem] font-bold text-oat-sheet transition-colors hover:bg-wool-lit"
       >
         Send message
       </button>
       {tried && (
-        <p role="status" className="text-[1rem] text-[#5d5247]">
+        <p role="status" className="text-[1rem] text-wool-soft">
           This demo form does not send. Try Ask in ASL instead.
         </p>
       )}

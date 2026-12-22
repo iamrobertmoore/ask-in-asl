@@ -17,13 +17,18 @@ const onHash = (cb: () => void) => {
 
 export function Inbox() {
   const [messages, setMessages] = useState<PublicMessage[] | null>(null);
+  // On a wide screen the newest message opens by itself. Fixed at first load, so a new arrival never replaces a half-written reply.
+  const [firstId, setFirstId] = useState<string | null>(null);
   const openId = useSyncExternalStore(onHash, () => window.location.hash.slice(1) || null, () => null);
 
   useEffect(() => {
     const load = () =>
       fetch("/api/inbox", { cache: "no-store" })
         .then((r) => r.json())
-        .then((b: { messages?: PublicMessage[] }) => setMessages(b.messages ?? []))
+        .then((b: { messages?: PublicMessage[] }) => {
+          setMessages(b.messages ?? []);
+          setFirstId((id) => id ?? b.messages?.[0]?.id ?? null);
+        })
         .catch(() => setMessages((m) => m ?? []));
     load();
     const i = setInterval(load, 10000);
@@ -36,6 +41,7 @@ export function Inbox() {
   };
 
   const current = messages?.find((m) => m.id === openId) ?? null;
+  const shown = current ?? messages?.find((m) => m.id === firstId) ?? null;
   const replace = (m: PublicMessage) => setMessages((all) => all?.map((x) => (x.id === m.id ? m : x)) ?? null);
 
   return (
@@ -68,7 +74,7 @@ export function Inbox() {
                     type="button"
                     onClick={() => open(m.id)}
                     aria-current={on ? "true" : undefined}
-                    className={`block w-full border-t border-rule px-5 py-4 text-left transition-colors ${on ? "bg-sheet" : "hover:bg-sheet/60"}`}
+                    className={`block w-full border-t border-rule px-5 py-4 text-left transition-colors ${on ? "bg-sheet" : m.id === shown?.id ? "hover:bg-sheet/60 md:bg-sheet" : "hover:bg-sheet/60"}`}
                   >
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="truncate text-[1.0625rem] font-bold">{m.customer.name ?? m.customer.email ?? "A customer"}</span>
@@ -90,8 +96,8 @@ export function Inbox() {
         </nav>
 
         <section className={`${current ? "block" : "hidden md:block"} px-5 py-6 md:px-10`}>
-          {current ? (
-            <Detail key={current.id} m={current} onBack={() => open(null)} onReplied={replace} />
+          {shown ? (
+            <Detail key={shown.id} m={shown} onBack={() => open(null)} onReplied={replace} />
           ) : messages && messages.length > 0 ? (
             <p className="mt-16 text-center text-[1.0625rem] text-ink-soft">Choose a message to read and reply.</p>
           ) : (
@@ -166,7 +172,7 @@ function Detail({ m, onBack, onReplied }: { m: PublicMessage; onBack: () => void
         </time>
       </header>
 
-      <div className="mt-4 rounded-[1.25rem] bg-sheet p-5 shadow-[0_12px_30px_-22px_rgb(22_64_74/0.6)]">
+      <div className="mt-4 rounded-[1.25rem] bg-sheet p-5 shadow-sheet">
         {showMachine ? (
           <Caption machine={m.machineEnglish} english={m.english} tone="desk" size="md" />
         ) : (
