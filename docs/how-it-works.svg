@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 572" role="img" aria-labelledby="t d" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">How Ask in ASL works</title>
+<desc id="d">A Deaf customer signs a question. Sign-Speak turns it into English. The customer checks that English, and can have it signed back, before it goes to the shop. The shop replies in writing, and the customer reads the reply or watches it in ASL.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f3efe6"/></marker></defs>
+<rect width="1200" height="572" rx="24" fill="#16404a"/>
+<rect x="16" y="24" width="1168" height="124" rx="20" fill="#1f5560"/>
+<text x="36" y="82.0" font-size="16" font-weight="700" fill="#f3efe6">Deaf</text>
+<text x="36" y="103.0" font-size="16" font-weight="700" fill="#f3efe6">customer</text>
+<rect x="16" y="196" width="1168" height="124" rx="20" fill="#1f5560"/>
+<text x="36" y="264.0" font-size="16" font-weight="700" fill="#f3efe6">Sign-Speak</text>
+<rect x="16" y="392" width="1168" height="124" rx="20" fill="#1f5560"/>
+<text x="36" y="460.0" font-size="16" font-weight="700" fill="#f3efe6">Shop</text>
+<path d="M290 128 V214" fill="none" stroke="#f3efe6" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M420 216 V130" fill="none" stroke="#f3efe6" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M575 130 V214" fill="none" stroke="#f3efe6" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M660 86 H735 V410" fill="none" stroke="#f3efe6" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M890 454 H940 V130" fill="none" stroke="#f3efe6" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M1065 216 V130" fill="none" stroke="#f3efe6" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M940 258 H968" fill="none" stroke="#f3efe6" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="150" y="44" width="190" height="84" rx="16" fill="#f3efe6"/>
+<text x="245.0" y="81" font-size="18" font-weight="700" fill="#16404a" text-anchor="middle">Signs a question</text>
+<text x="245.0" y="105" font-size="14" fill="#3f6168" text-anchor="middle">on their phone</text>
+<rect x="400" y="44" width="260" height="84" rx="16" fill="#f2a541"/>
+<text x="530.0" y="81" font-size="18" font-weight="700" fill="#16404a" text-anchor="middle">Checks the English</text>
+<text x="530.0" y="105" font-size="14" fill="#16404a" text-anchor="middle">edits, signs again, or sends</text>
+<rect x="900" y="44" width="260" height="84" rx="16" fill="#f3efe6"/>
+<text x="1030.0" y="81" font-size="18" font-weight="700" fill="#16404a" text-anchor="middle">Gets the reply</text>
+<text x="1030.0" y="105" font-size="14" fill="#3f6168" text-anchor="middle">to read, or to watch in ASL</text>
+<rect x="245" y="216" width="200" height="84" rx="16" fill="#0f2f37"/>
+<text x="345.0" y="253" font-size="18" font-weight="700" fill="#f3efe6" text-anchor="middle">ASL to English</text>
+<text x="345.0" y="277" font-size="14" fill="#c9dcd8" text-anchor="middle">iris.5.glance</text>
+<rect x="480" y="216" width="190" height="84" rx="16" fill="#0f2f37" stroke="#c9dcd8" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="575.0" y="253" font-size="18" font-weight="700" fill="#f3efe6" text-anchor="middle">English to ASL</text>
+<text x="575.0" y="277" font-size="14" fill="#c9dcd8" text-anchor="middle">slg.3.md</text>
+<rect x="970" y="216" width="190" height="84" rx="16" fill="#0f2f37"/>
+<text x="1065.0" y="253" font-size="18" font-weight="700" fill="#f3efe6" text-anchor="middle">English to ASL</text>
+<text x="1065.0" y="277" font-size="14" fill="#c9dcd8" text-anchor="middle">slg.3.md</text>
+<rect x="690" y="412" width="200" height="84" rx="16" fill="#f3efe6"/>
+<text x="790.0" y="449" font-size="18" font-weight="700" fill="#16404a" text-anchor="middle">Reads and replies</text>
+<text x="790.0" y="473" font-size="14" fill="#3f6168" text-anchor="middle">in writing</text>
+<rect x="590.0" y="342" width="290" height="28" rx="14" fill="#f3efe6"/><text x="735" y="361" font-size="14" fill="#16404a" text-anchor="middle">approved English, video if they choose</text>
+<rect x="893.0" y="342" width="104" height="28" rx="14" fill="#f3efe6"/><text x="945" y="361" font-size="14" fill="#16404a" text-anchor="middle">written reply</text>
+<path d="M36 546 H76" stroke="#f3efe6" stroke-width="2.5" stroke-dasharray="6 5"/><text x="88" y="551" font-size="14" fill="#c9dcd8">Only when the customer asks to see their English signed back</text>
+</svg>

@@ -22,6 +22,8 @@ You need a phone or laptop, and either a camera or a short clip of someone signi
 
 Both directions of the v1 API, always from the server.
 
+![A Deaf customer signs a question, Sign-Speak turns it into English, the customer checks it before the shop sees it, and the shop's written reply comes back in writing and in ASL](docs/how-it-works.svg)
+
 | Step | Sign-Speak call | Code |
 | - | - | - |
 | Read the customer's signing | `POST /files`, then `POST /sign/translations` with `iris.5.glance` and a hint that it's a question to a shop | [`api/drafts`](src/app/api/drafts/route.ts) |
