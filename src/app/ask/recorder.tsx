@@ -35,6 +35,13 @@ import { wordDiff, hasEdits } from "@/lib/diff";
 /** Same limit the server enforces in lib/messages (which the browser cannot import). */
 const MAX_CLIP_SECONDS = 90;
 
+/** For visitors who can't record: a clip of Sign-Speak's own avatar, translated live like any other. */
+const SAMPLE = {
+  src: "/demo/avatar-ship-to-new-york.mp4",
+  /** The exact text the avatar was given. */
+  says: "Hi. Do you ship to New York? I ordered a blue jacket last week and it has not arrived yet.",
+} as const;
+
 type Step =
   | { name: "intro"; problem?: string }
   | { name: "camera" }
@@ -60,13 +67,15 @@ export function Recorder({
   const [draftId, setDraftId] = useState<string | null>(null);
   const [machine, setMachine] = useState("");
   const [english, setEnglish] = useState("");
+  const [isSample, setIsSample] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
   useEffect(() => () => void (clipUrl && URL.revokeObjectURL(clipUrl)), [clipUrl]);
 
   const process = useCallback(
-    async (file: Blob, type: string, name?: string) => {
+    async (file: Blob, type: string, name?: string, sample = false) => {
+      setIsSample(sample);
       const ext = clipExtension(type, name);
       if (!ext) {
         setStep({ name: "intro", problem: "That file is not a video this can read. Try MP4, MOV or WebM, or record here." });
@@ -102,6 +111,15 @@ export function Recorder({
     [shopId, useBlob],
   );
 
+  const trySample = async () => {
+    const res = await fetch(SAMPLE.src).catch(() => null);
+    if (!res?.ok) {
+      setStep({ name: "intro", problem: "The sample clip did not load. Please try again, or record your own." });
+      return;
+    }
+    await process(await res.blob(), "video/mp4", "sample.mp4", true);
+  };
+
   const restart = () => {
     abort.current?.abort();
     setMachine("");
@@ -133,6 +151,7 @@ export function Recorder({
           problem={step.problem}
           onRecord={() => setStep({ name: "camera" })}
           onFile={(f) => process(f, f.type, f.name)}
+          onSample={shopId === "demo" ? trySample : undefined}
         />
       )}
       {step.name === "camera" && (
@@ -146,6 +165,7 @@ export function Recorder({
         <Review
           draftId={draftId}
           clipUrl={clipUrl}
+          sampleSays={isSample ? SAMPLE.says : undefined}
           machine={machine}
           english={english}
           onChange={setEnglish}
@@ -176,11 +196,14 @@ function Intro({
   problem,
   onRecord,
   onFile,
+  onSample,
 }: {
   shopName: string;
   problem?: string;
   onRecord: () => void;
   onFile: (f: File) => void;
+  /** Only on the demo shop. */
+  onSample?: () => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   return (
@@ -217,6 +240,15 @@ function Intro({
             if (f) onFile(f);
           }}
         />
+        {onSample && (
+          <button
+            type="button"
+            onClick={onSample}
+            className="min-h-11 self-center px-3 text-[1rem] font-bold text-paper underline decoration-paper/50 underline-offset-4 hover:decoration-paper"
+          >
+            Try it with a sample clip
+          </button>
+        )}
         <details className="group mt-2 rounded-2xl bg-wall/60 px-4 py-3 text-[0.95rem] text-paper-dim">
           <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between font-bold text-paper">
             What happens to my video
@@ -465,6 +497,7 @@ function Clip({ src, breathing = false, half = false }: { src: string; breathing
 function Review({
   draftId,
   clipUrl,
+  sampleSays,
   machine,
   english,
   onChange,
@@ -473,6 +506,8 @@ function Review({
 }: {
   draftId: string | null;
   clipUrl: string;
+  /** Set when this is the sample clip: what it really says, for visitors who don't know ASL. */
+  sampleSays?: string;
   machine: string;
   english: string;
   onChange: (s: string) => void;
@@ -527,7 +562,7 @@ function Review({
           <div className="grid animate-settle grid-cols-2 items-end gap-2">
             <figure>
               <Clip src={clipUrl} half />
-              <figcaption className="mt-1.5 text-center text-[0.95rem] font-bold text-paper">You</figcaption>
+              <figcaption className="mt-1.5 text-center text-[0.95rem] font-bold text-paper">{sampleSays ? "Sample" : "You"}</figcaption>
             </figure>
             <SignedFrame state={signed} label="The English" compact />
           </div>
@@ -537,7 +572,7 @@ function Review({
       </div>
       <section className="animate-settle pt-4" aria-labelledby="q">
         <h1 id="q" className="text-[1rem] text-paper-dim">
-          {machine ? "Is this what you signed?" : "No English came back. Type it, or sign again."}
+          {machine ? (sampleSays ? "Does this match the sample?" : "Is this what you signed?") : "No English came back. Type it, or sign again."}
         </h1>
         {editing ? (
           <div className="mt-2">
@@ -556,6 +591,9 @@ function Review({
           </div>
         ) : (
           <Caption machine={machine} english={english} className="mt-2" />
+        )}
+        {sampleSays && machine && (
+          <p className="mt-3 text-[0.95rem] text-paper-dim">The sample really says: “{sampleSays}”</p>
         )}
         {changed && !editing && (
           <p className="mt-3 flex items-center gap-2 text-[0.95rem] text-paper-dim">

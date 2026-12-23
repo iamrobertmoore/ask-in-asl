@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- "Try it with a sample clip" on the demo shop, for visitors who can't record. The clip is translated live like any other, and the review step says what it really says so anyone can check the English.
 - Upright phone clips are shown whole on the review step instead of cropped to 4:3, so hands and face are never cut off.
 - On a wide screen the shop inbox opens on the newest message. A new arrival never replaces a half-written reply.
 - Every colour and shadow now comes from the design tokens.

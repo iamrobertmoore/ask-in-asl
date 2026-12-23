@@ -6,11 +6,11 @@
 
 A small shop's contact page is usually a form you fill in, in English. Ask in ASL is a button that sits beside that form. A Deaf customer signs their question to their phone, Sign-Speak turns it into English, and the customer checks that English before the shop sees it.
 
-In my first test, on 19 December 2026, I used a five-second clip of Sign-Speak's own avatar signing "Do you ship to New York?" It came back as "Do you live in New York?" with high confidence. Without the check, the shop would have been asked the wrong question in the customer's name.
+In my first test, on 19 December 2026, I used a five-second clip of Sign-Speak's own avatar asking "Do you ship to New York?" It came back as "Do you live in New York?" with high confidence. On 23 December the same clip came back with that line right and one word missing. The customer checks because it can go either way.
 
 ## Try both sides
 
-You need a phone or laptop, and either a camera or a short clip of someone signing. There's no login. Every visitor gets a private inbox, so you only see what you sent.
+You need a phone or laptop. If you don't sign, tap **Try it with a sample clip**: it goes through the same live translation, and the screen tells you what the clip really says. There's no login. Every visitor gets a private inbox, so you only see what you sent.
 
 | Do this | What happens |
 | - | - |

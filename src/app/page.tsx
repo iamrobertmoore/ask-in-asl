@@ -44,7 +44,8 @@ export default function Home() {
               <p className="mt-5 max-w-[46ch] text-[1.0625rem] leading-relaxed text-paper-dim">
                 The first test, on 19 December, used a five-second clip of Sign-Speak&apos;s own signing avatar. The
                 English came back with high confidence, one wrong phrase and one missing word. Sent straight to a shop,
-                it would have asked the wrong thing. Here the signer sees it, fixes it or signs again, and the shop sees
+                it would have asked the wrong thing. A later run of the same clip got the phrase right and still missed the
+                word. So here the signer sees it, fixes it or signs again, and the shop sees
                 what was corrected.
               </p>
             </div>
