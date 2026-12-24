@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { mailConfigured } from "@/lib/mail";
@@ -10,7 +11,8 @@ export const metadata: Metadata = { title: "Ask a question" };
 async function Flow({ searchParams }: { searchParams: PageProps<"/ask">["searchParams"] }) {
   const sp = await searchParams;
   const shopId = typeof sp.shop === "string" ? sp.shop : "demo";
-  const s = shop(shopId);
+  await connection();
+  const s = await shop(shopId);
   if (!s) notFound();
   return <Recorder shopId={s.id} shopName={s.name} useBlob={!!process.env.BLOB_READ_WRITE_TOKEN} emailOn={mailConfigured()} />;
 }

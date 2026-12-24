@@ -1,5 +1,5 @@
 "use client";
-// The demo shop's inbox. Each visitor gets a private one and plays the shop: read the approved English, reply.
+// An inbox: the demo shop's, where each visitor plays the shop, or the private one of a button someone made.
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Caption, EditNote } from "@/components/caption";
@@ -15,7 +15,8 @@ const onHash = (cb: () => void) => {
   return () => window.removeEventListener("hashchange", cb);
 };
 
-export function Inbox() {
+export function Inbox({ shopId }: { shopId?: string }) {
+  const [name, setName] = useState(shopId ? "Your" : "Juniper & Thread");
   const [messages, setMessages] = useState<PublicMessage[] | null>(null);
   // On a wide screen the newest message opens by itself. Fixed at first load, so a new arrival never replaces a half-written reply.
   const [firstId, setFirstId] = useState<string | null>(null);
@@ -23,9 +24,10 @@ export function Inbox() {
 
   useEffect(() => {
     const load = () =>
-      fetch("/api/inbox", { cache: "no-store" })
+      fetch(shopId ? `/api/inbox?shop=${encodeURIComponent(shopId)}` : "/api/inbox", { cache: "no-store" })
         .then((r) => r.json())
-        .then((b: { messages?: PublicMessage[] }) => {
+        .then((b: { messages?: PublicMessage[]; shopName?: string }) => {
+          if (b.shopName) setName(b.shopName);
           setMessages(b.messages ?? []);
           setFirstId((id) => id ?? b.messages?.[0]?.id ?? null);
         })
@@ -33,7 +35,7 @@ export function Inbox() {
     load();
     const i = setInterval(load, 10000);
     return () => clearInterval(i);
-  }, []);
+  }, [shopId]);
 
   const open = (id: string | null) => {
     history.pushState(null, "", id ? `#${id}` : window.location.pathname);
@@ -51,9 +53,9 @@ export function Inbox() {
           <div className="flex items-center gap-4">
             <Wordmark />
             <span className="h-6 w-0.5 rounded-full bg-wall-lit" aria-hidden="true" />
-            <span className="text-[1.0625rem] font-bold">Juniper &amp; Thread inbox</span>
+            <span className="text-[1.0625rem] font-bold">{name} inbox</span>
           </div>
-          <p className="text-[0.95rem] text-paper-dim">Demo: you are playing the shop. Only you see this inbox.</p>
+          <p className="text-[0.95rem] text-paper-dim">{shopId ? "Private: opened with your inbox link." : "Demo: you are playing the shop. Only you see this inbox."}</p>
         </div>
       </header>
 
@@ -64,7 +66,7 @@ export function Inbox() {
         >
           <h1 className="px-5 pt-6 pb-3 text-[1.5rem] font-extrabold">Messages</h1>
           {messages === null && <p className="px-5 text-ink-soft" role="status">Loading…</p>}
-          {messages?.length === 0 && <Empty />}
+          {messages?.length === 0 && <Empty shopId={shopId} />}
           <ul>
             {messages?.map((m) => {
               const on = m.id === openId;
@@ -121,14 +123,14 @@ function Tag({ children, amber, strong }: { children: React.ReactNode; amber?: b
   return <span className={`rounded-full px-2.5 py-0.5 ${look}`}>{children}</span>;
 }
 
-function Empty() {
+function Empty({ shopId }: { shopId?: string }) {
   return (
     <div className="mx-5 mt-2 rounded-[1.25rem] border-2 border-dashed border-rule px-5 py-8 text-center">
       <IconInbox size={32} className="mx-auto text-ink-soft" />
       <p className="mt-3 text-[1.125rem] font-bold">No messages yet.</p>
-      <p className="mt-1 text-[1rem] text-ink-soft">Ask the shop a question as a customer first.</p>
-      <ButtonLink href="/shop" variant="desk" className="mt-5">
-        Go to the shop
+      <p className="mt-1 text-[1rem] text-ink-soft">{shopId ? "Questions show here a few seconds after they are sent." : "Ask the shop a question as a customer first."}</p>
+      <ButtonLink href={shopId ? `/ask?shop=${shopId}` : "/shop"} variant="desk" className="mt-5">
+        {shopId ? "Try your button" : "Go to the shop"}
       </ButtonLink>
     </div>
   );

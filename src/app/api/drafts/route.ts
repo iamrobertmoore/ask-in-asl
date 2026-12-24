@@ -16,7 +16,8 @@ export async function POST(request: Request) {
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!inbox || !parsed.success) return jsonError(400, "Something was missing from the request.");
   const { clipPath, shopId } = parsed.data;
-  if (!shop(shopId)) return jsonError(404, "That shop was not found.");
+  const to = await shop(shopId);
+  if (!to) return jsonError(404, "That button was not found. It may have expired.");
   const id = clipPath.slice("clips/".length, clipPath.lastIndexOf("."));
   const s = store();
   if (await s.getJSON(draftPath(id))) return jsonError(409, "This clip was already sent for translation.");
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
       await ss.deleteFile(file.id).catch(() => {});
       return jsonError(429, budgetMessage(budget.reason));
     }
-    const job = await ss.createTranslation(file.id, { idempotencyKey: id, metadata: { app: "ask-in-asl", draft_id: id } });
+    const job = await ss.createTranslation(file.id, { hint: to.hint, idempotencyKey: id, metadata: { app: "ask-in-asl", draft_id: id } });
     const draft: Draft = {
       id, inboxId: inbox, shopId, clipPath, fileId: file.id, translationId: job.id, machineEnglish: null,
       createdAt: new Date().toISOString(),

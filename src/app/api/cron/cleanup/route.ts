@@ -1,6 +1,7 @@
-// Daily: remove drafts nobody sent and demo messages older than the retention window.
+// Daily: remove drafts nobody sent, and demo messages and made buttons older than the retention window.
 import { CLIP_DAYS_IF_SHARED, type Draft, type Message } from "@/lib/messages";
 import { jsonError } from "@/lib/server";
+import { shopExpired, type StoredShop } from "@/lib/shops";
 import { store } from "@/lib/store";
 
 export async function GET(request: Request) {
@@ -18,6 +19,10 @@ export async function GET(request: Request) {
       gone.push(p, ...(m.clipPath ? [m.clipPath] : []));
       gone.push(...(await s.list(`inboxes/${m.inboxId}/`)).filter((x) => x.endsWith(`_${m.id}.json`)));
     }
+  }
+  for (const p of await s.list("shops/")) {
+    const made = await s.getJSON<StoredShop>(p);
+    if (made && shopExpired(made, now)) gone.push(p);
   }
   await s.remove(gone);
   return Response.json({ removed: gone.length });

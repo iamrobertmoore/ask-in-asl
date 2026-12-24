@@ -23,6 +23,8 @@ export interface Draft {
 export interface Message {
   id: string;
   shopId: string;
+  /** Kept with the message, so it still reads right if the button is later removed. */
+  shopName?: string;
   inboxId: string;
   createdAt: string;
   machineEnglish: string;
@@ -41,7 +43,7 @@ export interface Message {
 }
 
 /** What the signer's link or the receiving inbox may see. Never the token hash or the inbox cookie. */
-export type PublicMessage = Omit<Message, "deleteTokenHash" | "inboxId">;
+export type PublicMessage = Omit<Message, "deleteTokenHash" | "inboxId"> & { shopName: string };
 
 export const newId = (prefix: string) => `${prefix}_${randomBytes(12).toString("base64url")}`;
 export const hashToken = (t: string) => createHash("sha256").update(t).digest("base64url");
@@ -73,7 +75,7 @@ export function toPublic(m: Message): PublicMessage {
   const { deleteTokenHash: _hash, inboxId: _inbox, ...rest } = m;
   void _hash;
   void _inbox;
-  return rest;
+  return { ...rest, shopName: m.shopName ?? "Juniper & Thread" };
 }
 
 export async function createMessage(
@@ -81,13 +83,16 @@ export async function createMessage(
   draft: Draft,
   input: SendInput,
   now = new Date(),
+  /** Where it goes: the visitor's own demo inbox, unless the button belongs to someone. */
+  to: { inboxId?: string; shopName?: string } = {},
 ): Promise<{ message: Message; deleteToken: string }> {
   if (!draft.machineEnglish) throw new Error("The translation is not finished yet.");
   const deleteToken = randomBytes(24).toString("base64url");
   const message: Message = {
     id: newId("msg"),
     shopId: draft.shopId,
-    inboxId: draft.inboxId,
+    ...(to.shopName ? { shopName: to.shopName } : {}),
+    inboxId: to.inboxId ?? draft.inboxId,
     createdAt: now.toISOString(),
     machineEnglish: draft.machineEnglish,
     english: input.english,

@@ -31,15 +31,16 @@ import {
   type SentMessage,
 } from "@/lib/clip-client";
 import { wordDiff, hasEdits } from "@/lib/diff";
+import { look } from "@/lib/look";
 
 /** Same limit the server enforces in lib/messages (which the browser cannot import). */
 const MAX_CLIP_SECONDS = 90;
 
 /** For visitors who can't record: a clip of Sign-Speak's own avatar, translated live like any other. */
 const SAMPLE = {
-  src: "/demo/avatar-ship-to-new-york.mp4",
+  src: "/demo/sample-blanket.mp4",
   /** The exact text the avatar was given. */
-  says: "Hi. Do you ship to New York? I ordered a blue jacket last week and it has not arrived yet.",
+  says: "I am allergic to wool. Is this blanket safe for my baby?",
 } as const;
 
 type Step =
@@ -129,9 +130,9 @@ export function Recorder({
   };
 
   const close = (
-    <Link href="/shop" className="grid size-11 shrink-0 place-items-center rounded-full text-paper-dim hover:bg-wall hover:text-paper">
+    <Link href={shopId === "demo" ? "/shop" : "/"} className="grid size-11 shrink-0 place-items-center rounded-full text-paper-dim hover:bg-wall hover:text-paper">
       <IconClose size={22} />
-      <span className="sr-only">Close and go back to {shopName}</span>
+      <span className="sr-only">{shopId === "demo" ? `Close and go back to ${shopName}` : "Close"}</span>
     </Link>
   );
 
@@ -151,7 +152,7 @@ export function Recorder({
           problem={step.problem}
           onRecord={() => setStep({ name: "camera" })}
           onFile={(f) => process(f, f.type, f.name)}
-          onSample={shopId === "demo" ? trySample : undefined}
+          onSample={trySample}
         />
       )}
       {step.name === "camera" && (
@@ -169,6 +170,7 @@ export function Recorder({
           machine={machine}
           english={english}
           onChange={setEnglish}
+          shopName={shopName}
           onAgain={restart}
           onNext={() => setStep({ name: "details" })}
         />
@@ -184,7 +186,7 @@ export function Recorder({
           onSent={(sent) => setStep({ name: "sent", sent, english })}
         />
       )}
-      {step.name === "sent" && <Sent shopName={shopName} sent={step.sent} machine={machine} english={step.english} />}
+      {step.name === "sent" && <Sent demo={shopId === "demo"} shopName={shopName} sent={step.sent} machine={machine} english={step.english} />}
     </main>
   );
 }
@@ -202,8 +204,7 @@ function Intro({
   problem?: string;
   onRecord: () => void;
   onFile: (f: File) => void;
-  /** Only on the demo shop. */
-  onSample?: () => void;
+  onSample: () => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   return (
@@ -240,15 +241,13 @@ function Intro({
             if (f) onFile(f);
           }}
         />
-        {onSample && (
-          <button
-            type="button"
-            onClick={onSample}
-            className="min-h-11 self-center px-3 text-[1rem] font-bold text-paper underline decoration-paper/50 underline-offset-4 hover:decoration-paper"
-          >
-            Try it with a sample clip
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onSample}
+          className="min-h-11 self-center px-3 text-[1rem] font-bold text-paper underline decoration-paper/50 underline-offset-4 hover:decoration-paper"
+        >
+          Try it with a sample clip
+        </button>
         <details className="group mt-2 rounded-2xl bg-wall/60 px-4 py-3 text-[0.95rem] text-paper-dim">
           <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between font-bold text-paper">
             What happens to my video
@@ -269,19 +268,29 @@ function Intro({
   );
 }
 
-/** The instruction slot. A signed guide plays here once recorded; until then, three drawn steps. */
+/** How it works, signed first and drawn under it. */
 function Guide() {
   const steps = [
-    { icon: <IconRecord size={30} />, word: "Sign" },
-    { icon: <IconEdit size={30} />, word: "Check" },
-    { icon: <IconSend size={30} />, word: "Send" },
+    { icon: <IconRecord size={20} />, word: "Sign" },
+    { icon: <IconEdit size={20} />, word: "Check" },
+    { icon: <IconSend size={20} />, word: "Send" },
   ];
   return (
-    <figure className="relative overflow-hidden rounded-[1.5rem] bg-wall-lit px-5 pt-6 pb-5 shadow-clip">
-      <ol className="grid grid-cols-3 gap-2" aria-label="How it works">
+    <figure className="overflow-hidden rounded-[1.5rem] bg-wall-lit pb-4 shadow-clip">
+      <video
+        src="/demo/guide.mp4"
+        poster="/demo/guide.jpg"
+        autoPlay
+        muted
+        loop
+        playsInline
+        className="aspect-[4/3] max-h-[30dvh] w-full bg-guide object-contain"
+        aria-label="How it works, in ASL"
+      />
+      <ol className="mt-4 grid grid-cols-3 gap-2 px-5" aria-label="How it works">
         {steps.map((s, i) => (
-          <li key={s.word} className="flex flex-col items-center gap-2 text-center">
-            <span className="grid size-16 place-items-center rounded-full bg-room text-amber">{s.icon}</span>
+          <li key={s.word} className="flex items-center justify-center gap-2">
+            <span className="grid size-10 place-items-center rounded-full bg-room text-amber">{s.icon}</span>
             <span className="text-[1.125rem] font-extrabold">
               <span className="sr-only">Step {i + 1}: </span>
               {s.word}
@@ -289,7 +298,7 @@ function Guide() {
           </li>
         ))}
       </ol>
-      <figcaption className="mt-5 text-center text-[0.9rem] text-paper-dim">Signed instructions are coming soon.</figcaption>
+      <figcaption className="mt-3 text-center text-[0.9rem] text-paper-dim">Signed by Sign-Speak&apos;s avatar.</figcaption>
     </figure>
   );
 }
@@ -501,9 +510,11 @@ function Review({
   machine,
   english,
   onChange,
+  shopName,
   onAgain,
   onNext,
 }: {
+  shopName: string;
   draftId: string | null;
   clipUrl: string;
   /** Set when this is the sample clip: what it really says, for visitors who don't know ASL. */
@@ -520,11 +531,13 @@ function Review({
   const empty = english.trim().length === 0;
   const changed = hasEdits(wordDiff(machine, english));
 
-  // Optional: the English signed back by the avatar, beside the signer's own clip.
-  const [signing, setSigning] = useState(false);
+  // The English signed back by the avatar, beside the signer's own clip. It starts by itself: checking English by
+  // reading English is the hard way round for many signers.
+  const [signing, setSigning] = useState(!!draftId && !empty);
   const [nonce, setNonce] = useState(0);
   const [signError, setSignError] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  const started = useRef(false);
   const signed = useSigned(`/api/drafts/${draftId}/sign`, signing && !!draftId, nonce);
   const stale = signed.status === "ready" && signed.text !== undefined && signed.text !== english.trim();
 
@@ -540,12 +553,21 @@ function Review({
     const body = (await res?.json().catch(() => ({}))) as { error?: string };
     setAsking(false);
     if (!res?.ok) {
+      setSigning(false);
       setSignError(body.error ?? "The signed version could not be made. The English above is still yours to check.");
       return;
     }
     setSigning(true);
     setNonce((n) => n + 1);
   };
+
+  useEffect(() => {
+    if (started.current || !draftId || empty) return;
+    started.current = true;
+    void requestSigning();
+    // Once, when the English arrives. After an edit the signer asks again with "Sign my new words".
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (editing) {
@@ -592,13 +614,14 @@ function Review({
         ) : (
           <Caption machine={machine} english={english} className="mt-2" />
         )}
+        {!editing && machine && <CheckFirst english={english} />}
         {sampleSays && machine && (
           <p className="mt-3 text-[0.95rem] text-paper-dim">The sample really says: “{sampleSays}”</p>
         )}
         {changed && !editing && (
           <p className="mt-3 flex items-center gap-2 text-[0.95rem] text-paper-dim">
             <span className="inline-block h-[3px] w-5 rounded-full bg-amber" aria-hidden="true" />
-            Your changes. The shop sees them marked too.
+            Your changes. They are marked for {shopName} too.
           </p>
         )}
         {!editing && machine && (
@@ -622,14 +645,12 @@ function Review({
                 Hide the signed version
               </button>
             )}
-            <p className="mt-1 text-[0.95rem] text-paper-dim" role={signError ? "alert" : undefined}>
-              {signError ??
-                (stale
-                  ? "You changed the words since the avatar signed them."
-                  : signing
-                    ? "Sign-Speak's avatar signs the English, so you can check the meaning."
-                    : "Sign-Speak's avatar signs the English back to you.")}
-            </p>
+            {(signError || stale || !signing) && (
+              <p className="mt-1 text-[0.95rem] text-paper-dim" role={signError ? "alert" : undefined}>
+                {signError ??
+                  (stale ? "You changed the words since the avatar signed them." : "Sign-Speak's avatar signs the English back to you.")}
+              </p>
+            )}
           </div>
         )}
       </section>
@@ -652,6 +673,27 @@ function Review({
           Looks right <IconSend />
         </Button>
       </div>
+    </div>
+  );
+}
+
+/** Points at the words that change a message when they are wrong, and at a question that came back as a statement. */
+function CheckFirst({ english }: { english: string }) {
+  const { words, statement } = look(english);
+  if (!statement && words.length === 0) return null;
+  return (
+    <div className="mt-4 rounded-2xl bg-wall px-4 py-3">
+      <h2 className="text-[0.95rem] text-paper-dim">Check these first</h2>
+      <ul className="mt-2 flex flex-wrap gap-2 text-[1.0625rem] font-bold">
+        {statement && (
+          <li className="flex items-center gap-2 rounded-full border-2 border-amber px-3 py-1">
+            <span className="text-[1.25rem] leading-none text-amber" aria-hidden="true">?</span> Not a question
+          </li>
+        )}
+        {words.map((w) => (
+          <li key={w} className="rounded-full border-2 border-paper-quiet px-3 py-1">{w}</li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -718,7 +760,7 @@ function Details({
       </div>
 
       <div role="radiogroup" aria-labelledby="share-label" className="mt-6">
-        <h2 id="share-label" className="text-[1.375rem] leading-tight font-extrabold text-balance">What should the shop get?</h2>
+        <h2 id="share-label" className="text-[1.375rem] leading-tight font-extrabold text-balance">What should {shopName} get?</h2>
         <div className="mt-3 grid gap-3">
           {options.map((o) => {
             const on = share === o.value;
@@ -788,7 +830,7 @@ function Details({
 
 /* ---------- Sent ---------- */
 
-function Sent({ shopName, sent, machine, english }: { shopName: string; sent: SentMessage; machine: string; english: string }) {
+function Sent({ demo, shopName, sent, machine, english }: { demo: boolean; shopName: string; sent: SentMessage; machine: string; english: string }) {
   const path = new URL(sent.messageUrl).pathname + new URL(sent.messageUrl).hash;
   const [copied, setCopied] = useState<"idle" | "yes" | "no">("idle");
   const copy = async () => {
@@ -831,9 +873,11 @@ function Sent({ shopName, sent, machine, english }: { shopName: string; sent: Se
         <ButtonLink href={path} className="min-h-16 text-[1.1875rem]">
           Open your message page
         </ButtonLink>
-        <ButtonLink href="/inbox" variant="ghost">
-          Now play the shop: open its inbox
-        </ButtonLink>
+        {demo && (
+          <ButtonLink href="/inbox" variant="ghost">
+            Now play the shop: open its inbox
+          </ButtonLink>
+        )}
       </div>
     </div>
   );

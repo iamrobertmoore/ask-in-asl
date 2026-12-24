@@ -20,7 +20,7 @@ export default function ShopContact() {
         <span className="font-shop text-[1.75rem] leading-none tracking-[-0.01em]">Juniper &amp; Thread</span>
         <nav aria-label="Shop" className="hidden gap-6 text-[1rem] sm:flex">
           <span className="text-wool-soft">Sweaters</span>
-          <span className="text-wool-soft">Hats</span>
+          <span className="text-wool-soft">Blankets</span>
           <span className="text-wool-soft">About</span>
           <span className="font-bold underline decoration-2 underline-offset-[0.3em]">Contact</span>
         </nav>

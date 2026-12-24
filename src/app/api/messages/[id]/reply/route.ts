@@ -3,17 +3,16 @@
 import { reserveSigning } from "@/lib/budget";
 import { customerEmail, sendMail } from "@/lib/mail";
 import { addReply, messagePath, ReplyInput, toPublic, type Message } from "@/lib/messages";
-import { jsonError, shop, signspeak, siteUrl, visitorId } from "@/lib/server";
+import { jsonError, ownsInbox, signspeak, siteUrl } from "@/lib/server";
 import { store } from "@/lib/store";
 
 export async function POST(request: Request, ctx: RouteContext<"/api/messages/[id]/reply">) {
   const { id } = await ctx.params;
-  const inbox = await visitorId(false);
   const parsed = ReplyInput.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError(400, parsed.error.issues[0]?.message ?? "Please check the reply.");
   const s = store();
   const existing = await s.getJSON<Message>(messagePath(id));
-  if (!existing || existing.inboxId !== inbox) return jsonError(404, "That message is not in your inbox.");
+  if (!existing || !(await ownsInbox(existing))) return jsonError(404, "That message is not in your inbox.");
   const m = (await addReply(s, id, parsed.data.text))!;
   // Signing is a bonus: if the allowance is spent or the API is busy, the written reply still goes.
   if ((await reserveSigning(s, existing.inboxId, m.reply!.text)).ok) {
@@ -22,10 +21,9 @@ export async function POST(request: Request, ctx: RouteContext<"/api/messages/[i
       .catch(() => null);
     m.reply!.signed = job ? { generationId: job.id } : null;
   }
-  const theShop = shop(m.shopId);
   const to = m.customer.email;
   const mail = customerEmail({
-    shopName: theShop?.name ?? "The shop",
+    shopName: toPublic(m).shopName,
     question: m.english,
     reply: m.reply!.text,
     messageUrl: `${siteUrl(request)}/m/${m.id}`,

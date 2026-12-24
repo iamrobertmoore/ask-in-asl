@@ -4,8 +4,8 @@ import type { Store } from "./store";
 export const USD_PER_SECOND = 0.125 / 60;
 /** Seconds of signing the whole demo may translate per UTC day (an hour is about $7.50). */
 export const DAILY_SECONDS = Number(process.env.DAILY_TRANSLATION_SECONDS ?? 3600);
-/** Translations one visitor may start per UTC day. */
-export const VISITOR_DAILY_TRANSLATIONS = Number(process.env.VISITOR_DAILY_TRANSLATIONS ?? 20);
+/** Translations and signings one visitor may start per UTC day: about 20 questions, each read and signed back. */
+export const VISITOR_DAILY_TRANSLATIONS = Number(process.env.VISITOR_DAILY_TRANSLATIONS ?? 40);
 
 interface Day {
   seconds: number;

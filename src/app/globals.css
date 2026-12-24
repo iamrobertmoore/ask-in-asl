@@ -12,6 +12,7 @@
   --color-amber: #f2a541;
   --color-amber-lit: #f7bd6b;
   --color-coral: #ffb8a6;
+  --color-guide: #f7fdf5; /* the avatar video's own background */
 
   /* The shop side: paper ground, teal shell. */
   --color-desk: #f3efe6;

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Caption } from "@/components/caption";
 import { IconAgain, IconClose, IconEdit, IconSend } from "@/components/icons";
 import { ButtonLink, Wordmark } from "@/components/ui";
 
@@ -9,8 +8,8 @@ export default function Home() {
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 md:px-8">
         <Wordmark />
-        <Link href="/inbox" className="min-h-11 content-center rounded-full px-3 text-[1rem] font-bold text-paper-dim hover:text-paper">
-          Shop inbox
+        <Link href="/add" className="min-h-11 content-center rounded-full px-3 text-[1rem] font-bold text-paper-dim hover:text-paper">
+          Add it to your site
         </Link>
       </header>
 
@@ -21,44 +20,62 @@ export default function Home() {
               Sign your question. Check the English. Send.
             </h1>
             <p className="mt-6 max-w-[42ch] text-[1.1875rem] leading-relaxed text-paper-dim">
-              A button for any shop&apos;s contact page. Deaf customers ask in ASL and check the English before it goes.
-              The answer comes back in writing or in ASL.
+              Contact forms ask for written English. This button lets a Deaf customer ask in ASL, check the English before
+              it goes, and get the answer in writing or in ASL.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <ButtonLink id="try" href="/shop" className="min-h-16 px-8 text-[1.1875rem]">
                 Try it as a customer <IconSend />
               </ButtonLink>
             </div>
-            <p className="mt-4 text-[0.95rem] text-paper-dim">Works on your phone. About a minute.</p>
+            <p className="mt-4 text-[0.95rem] text-paper-dim">Works on your phone. Don&apos;t sign? Use the sample clip.</p>
+            <p className="mt-8 max-w-[46ch] border-t-2 border-wall pt-5 text-[1rem] leading-relaxed text-paper-dim">
+              In a{" "}
+              <a href="https://doi.org/10.1145/3415196" className="font-bold text-paper underline underline-offset-4">
+                2020 study of 60 Deaf signers
+              </a>
+              , 69% preferred some form of signing and 18% preferred English.
+            </p>
           </div>
 
           <Phone />
         </section>
 
         <section className="bg-room-deep">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-[0.9fr_1.1fr] md:px-8">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-[0.85fr_1.15fr] md:gap-14 md:px-8">
             <div>
               <h2 className="max-w-[18ch] text-[2.25rem] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance">
-                Why the signer checks the English first
+                24 messages signed. 10 changed meaning.
               </h2>
               <p className="mt-5 max-w-[46ch] text-[1.0625rem] leading-relaxed text-paper-dim">
-                The first test, on 19 December, used a five-second clip of Sign-Speak&apos;s own signing avatar. The
-                English came back with high confidence, one wrong phrase and one missing word. Sent straight to a shop,
-                it would have asked the wrong thing. A later run of the same clip got the phrase right and still missed the
-                word. So here the signer sees it, fixes it or signs again, and the shop sees
-                what was corrected.
+                On 24 December Sign-Speak&apos;s avatar signed 24 everyday messages, and its IRIS model read them back into
+                English. 14 kept their meaning. Of the 10 that changed, 8 had a confidence of 95% or higher.
+              </p>
+              <p className="mt-4 max-w-[46ch] text-[1.0625rem] leading-relaxed text-paper-dim">
+                A score can&apos;t catch that. The person who signed can, so nothing goes until they approve it.
               </p>
             </div>
-            <figure className="self-center rounded-[1.75rem] bg-wall p-6 md:p-8">
-              <figcaption className="text-[0.95rem] text-paper-dim">What the clip signed, as the signer would fix it</figcaption>
-              <Caption
-                machine="Do you live in New York? I ordered a jacket last week."
-                english="Do you ship to New York? I ordered a blue jacket last week."
-                className="mt-3 md:text-[2rem]"
-              />
-              <p className="mt-4 text-[0.95rem] text-paper-dim">
-                Struck: what the translation said. Amber: the signer&apos;s fix.
-              </p>
+            <figure>
+              <ul className="space-y-7">
+                <Changed
+                  to="To a pharmacy"
+                  signed="I am allergic to penicillin. Is this medicine safe for me?"
+                  back="I'm allergic to penicillin. This medicine is safe for me."
+                />
+                <Changed
+                  to="To a clinic"
+                  signed="I need an ASL interpreter for my appointment on January 5."
+                  back="I need an ASL interpreter for my appointment on July 5th."
+                />
+                <Changed
+                  to="To a school"
+                  signed="Will there be an interpreter at the parent meeting on Friday?"
+                  back="Will there be an interpreter at the parent meeting on Monday?"
+                />
+              </ul>
+              <figcaption className="mt-7 text-[0.95rem] text-paper-dim">
+                Three of the 10, as they came back.
+              </figcaption>
             </figure>
           </div>
         </section>
@@ -69,20 +86,24 @@ export default function Home() {
               <h2 className="text-[1.75rem] font-extrabold tracking-[-0.015em]">For the customer</h2>
               <ul className="mt-5 space-y-4 text-[1.0625rem] leading-relaxed">
                 <Point>Record on your phone or upload a clip. Video only, no sound.</Point>
+                <Point>Dates, numbers and &ldquo;not&rdquo; are pointed out, and so is a question that came back as a statement.</Point>
                 <Point>Approve the English, edit it, or sign again. Nothing goes until you say so.</Point>
-                <Point>Not sure the English says what you meant? Sign-Speak&apos;s avatar can sign it back to you.</Point>
+                <Point>Sign-Speak&apos;s avatar signs the English back, next to your own video, so you can compare.</Point>
                 <Point>Send text only, or text and video. Your choice, every time.</Point>
                 <Point>Your own page shows the reply in writing, signed by the avatar if you want, and deletes the message when you ask.</Point>
               </ul>
             </div>
             <div>
-              <h2 className="text-[1.75rem] font-extrabold tracking-[-0.015em]">For the shop</h2>
+              <h2 className="text-[1.75rem] font-extrabold tracking-[-0.015em]">For the shop, clinic or school</h2>
               <ul className="mt-5 space-y-4 text-[1.0625rem] leading-relaxed">
-                <Point>Add one button. Questions arrive in English, in one inbox.</Point>
+                <Point>Paste one line into your page. Questions arrive in English, in your own inbox.</Point>
                 <Point>Reply in writing. The customer reads it, or watches it in ASL.</Point>
                 <Point>Each message says whether the signer corrected the translation.</Point>
-                <Point>Using n8n? An open-source node sends signed questions into your own tools.</Point>
+                <Point>It isn&apos;t only for shops: clinics, landlords and schools can use the same button.</Point>
               </ul>
+              <ButtonLink href="/add" variant="ghost" className="mt-7">
+                Make your button
+              </ButtonLink>
             </div>
           </div>
         </section>
@@ -139,6 +160,18 @@ function Point({ children }: { children: React.ReactNode }) {
   );
 }
 
+function Changed({ to, signed, back }: { to: string; signed: string; back: string }) {
+  return (
+    <li>
+      <p className="text-[0.95rem] text-paper-dim">{to}</p>
+      <p className="mt-1 text-[1.5rem] leading-[1.3] font-bold text-pretty">{back}</p>
+      <p className="mt-1.5 text-[1.0625rem] text-paper-dim">
+        Signed: <span className="text-amber">{signed}</span>
+      </p>
+    </li>
+  );
+}
+
 /** The review screen, drawn at phone scale from the real components, with an example message. */
 function Phone() {
   return (
@@ -151,8 +184,8 @@ function Phone() {
           </span>
         </div>
         <video
-          src="/demo/avatar-ship-to-new-york.mp4"
-          poster="/demo/avatar-poster.jpg"
+          src="/demo/sample-blanket.mp4"
+          poster="/demo/sample-blanket.jpg"
           autoPlay
           muted
           loop
@@ -162,12 +195,12 @@ function Phone() {
           className="block aspect-[4/3] w-full rounded-[1.25rem] bg-paper object-cover"
         />
         <p className="mt-4 px-1 text-[0.85rem] text-paper-dim">Is this what you signed?</p>
-        <Caption
-          machine="Hi, do you live in New York? I ordered a jacket last week and it has not arrived."
-          english="Hi, do you ship to New York? I ordered a blue jacket last week and it has not arrived."
-          size="md"
-          className="mt-1 px-1 text-[1.15rem]!"
-        />
+        <p className="mt-1 px-1 text-[1.25rem] leading-[1.35] font-bold text-pretty">
+          I&apos;m allergic to wool, so this blanket is safe for my baby.
+        </p>
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full border-2 border-amber px-3 py-0.5 text-[0.95rem] font-bold">
+          <span className="text-[1.1rem] leading-none text-amber" aria-hidden="true">?</span> Not a question
+        </p>
         <div className="mt-4 grid grid-cols-2 gap-2 text-[0.85rem] font-bold">
           <span className="flex min-h-10 items-center justify-center gap-1.5 rounded-full border-2 border-paper/85">
             <IconEdit size={16} /> Edit
@@ -180,8 +213,8 @@ function Phone() {
           Looks right <IconSend size={18} />
         </span>
       </div>
-      <figcaption className="mt-3 text-center text-[0.875rem] text-paper-dim">
-        Example message, signed by Sign-Speak&apos;s generated avatar. The fixes are in amber.
+      <figcaption className="mt-3 text-center text-[1rem] leading-snug text-paper">
+        What was signed: &ldquo;I am allergic to wool. Is this blanket safe for my baby?&rdquo; The signer catches it here.
       </figcaption>
     </figure>
   );

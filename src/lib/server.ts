@@ -3,7 +3,10 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { createSignSpeak, type SignSpeak } from "./signspeak";
-import { newId } from "./messages";
+import { newId, type Message } from "./messages";
+import { getShop, KINDS, opensShop, SHOP_ID, type StoredShop } from "./shops";
+import { SHOP_HINT } from "./signspeak";
+import { store } from "./store";
 
 export interface Shop {
   id: string;
@@ -13,6 +16,10 @@ export interface Shop {
   tagline: string;
   /** Optional: the shop's own automation (an n8n Webhook node) receives each approved message, signed. */
   webhook: { url: string; secret: string } | null;
+  /** Told to Sign-Speak with each clip. */
+  hint: string;
+  /** Set when someone made this button for their own site. Null for the demo shop, where the visitor plays both sides. */
+  inboxId: string | null;
 }
 
 function demoWebhook(): Shop["webhook"] {
@@ -28,13 +35,39 @@ export const SHOPS: Record<string, Shop> = {
     email: null,
     tagline: "Small-batch knitwear, shipped across the United States",
     webhook: null,
+    hint: SHOP_HINT,
+    inboxId: null,
   },
 };
 
-export function shop(id: string): Shop | null {
-  const s = SHOPS[id];
-  if (!s) return null;
-  return s.id === "demo" ? { ...s, webhook: demoWebhook() } : s;
+export async function shop(id: string): Promise<Shop | null> {
+  if (id === "demo") return { ...SHOPS.demo, webhook: demoWebhook() };
+  const made = await getShop(store(), id);
+  return made && { id: made.id, name: made.name, email: null, tagline: "", webhook: null, hint: KINDS[made.kind].hint, inboxId: made.inboxId };
+}
+
+const shopCookie = (id: string) => `aia_${id}`;
+
+/** Remember, in this browser only, that the private inbox link was opened. */
+export async function rememberShop(id: string, key: string): Promise<void> {
+  (await cookies()).set(shopCookie(id), key, {
+    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 30, path: "/",
+  });
+}
+
+/** The made button whose inbox this browser may open, or null. */
+export async function openedShop(id: string): Promise<StoredShop | null> {
+  if (!SHOP_ID.test(id)) return null;
+  const key = (await cookies()).get(shopCookie(id))?.value;
+  if (!key) return null;
+  const made = await getShop(store(), id);
+  return made && opensShop(made, key) ? made : null;
+}
+
+/** Whether this browser is the inbox a message was sent to: the visitor's own demo inbox, or a button they made. */
+export async function ownsInbox(m: Message): Promise<boolean> {
+  if ((await visitorId(false)) === m.inboxId) return true;
+  return (await openedShop(m.shopId))?.inboxId === m.inboxId;
 }
 
 const VISITOR_COOKIE = "aia_inbox";

@@ -1,22 +1,50 @@
 # Ask in ASL
 
-**Sign your question to a shop in ASL, check the English, and get an answer.**
+**A button for any contact page. Sign your question in ASL, check the English, send it, and get the answer in writing or in ASL.**
 
-[Try it on your phone](https://ask-in-asl.vercel.app) | [The demo shop](https://ask-in-asl.vercel.app/shop) | [The shop's inbox](https://ask-in-asl.vercel.app/inbox)
+[Try it on your phone](https://ask-in-asl.vercel.app) | [Make a button for your site](https://ask-in-asl.vercel.app/add) | [The read-back test](docs/read-back-test.md)
 
-A small shop's contact page is usually a form you fill in, in English. Ask in ASL is a button that sits beside that form. A Deaf customer signs their question to their phone, Sign-Speak turns it into English, and the customer checks that English before the shop sees it.
+Contact forms ask for written English. In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% preferred some form of signing and 18% preferred English. Ask in ASL sits next to the form: a Deaf customer signs to their phone, Sign-Speak turns it into English, and nothing goes to the shop until the customer has checked it.
 
-In my first test, on 19 December 2026, I used a five-second clip of Sign-Speak's own avatar asking "Do you ship to New York?" It came back as "Do you live in New York?" with high confidence. On 23 December the same clip came back with that line right and one word missing. The customer checks because it can go either way.
+## Why the customer checks
+
+On 24 December 2026 I had Sign-Speak's avatar sign 24 everyday messages and its IRIS model read them back into English. 14 kept their meaning and 10 changed. Of those 10, 8 had a confidence of 95% or higher, so a score can't do the checking.
+
+| Signed | Came back as | Confidence |
+| - | - | - |
+| I am allergic to penicillin. Is this medicine safe for me? | I'm allergic to penicillin. This medicine is safe for me. | 98% |
+| I need an ASL interpreter for my appointment on January 5. | I need an ASL interpreter for my appointment on July 5th. | 98% |
+| Will there be an interpreter at the parent meeting on Friday? | Will there be an interpreter at the parent meeting on Monday? | 99% |
+
+This was one run on avatar signing, so it doesn't say how IRIS does with a person. [All 24, with the method and its limits](docs/read-back-test.md).
+
+So before anything is sent, the customer:
+
+- sees the English under their own video, with Sign-Speak's avatar signing that English back beside it
+- is pointed at the dates, numbers and negatives in it, and told when none of it is a question
+- approves it, edits it or signs again. The shop sees which words were corrected.
 
 ## Try both sides
 
-You need a phone or laptop. If you don't sign, tap **Try it with a sample clip**: it goes through the same live translation, and the screen tells you what the clip really says. There's no login. Every visitor gets a private inbox, so you only see what you sent.
+There's no login. Every visitor gets a private inbox, so you only see what you sent.
 
 | Do this | What happens |
 | - | - |
-| Open [the demo shop](https://ask-in-asl.vercel.app/shop), tap **Ask in ASL** and sign a question | The English appears under your clip after about 20 seconds. Fix a word, sign again, or tap **Watch it in ASL** to have an avatar sign the English back to you. |
-| Choose text only, or text and video, then send | The shop gets the English you approved, with the words you changed marked. It gets your video only if you chose to share it. |
+| Open [the demo shop](https://ask-in-asl.vercel.app/shop), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip** | The clip is translated live, in about 20 seconds. The sample asks if a blanket is safe for a baby. It has come back each time as a statement that the blanket is safe. |
+| Fix it, choose text only or text and video, then send | The shop gets the English you approved, with your corrections marked. It gets your video only if you chose to share it. |
 | Open [the inbox](https://ask-in-asl.vercel.app/inbox) in the same browser and reply as the shop | Your reply appears on the customer's own page, in writing and signed by the avatar. |
+
+## Put it on a site
+
+[Name your shop, clinic, housing office or school](https://ask-in-asl.vercel.app/add) and you get a private inbox and one line to paste where the button should go:
+
+```html
+<script src="https://ask-in-asl.vercel.app/button.js" data-button="shp_your_id" async></script>
+```
+
+It adds a plain link that keeps its own styling on any page. It sets no cookies and sends nothing until the customer opens it. The kind of place you pick becomes the hint Sign-Speak gets, so a pharmacy's questions are read as a pharmacy's. Only the key in your inbox link opens the inbox, and the app stores a hash of that key.
+
+This is a hackathon demo: buttons and messages last 30 days and everyone shares one daily translation allowance, so please don't use it for real customers yet.
 
 ## How it uses Sign-Speak
 
@@ -26,8 +54,8 @@ Both directions of the v1 API, always from the server.
 
 | Step | Sign-Speak call | Code |
 | - | - | - |
-| Read the customer's signing | `POST /files`, then `POST /sign/translations` with `iris.5.glance` and a hint that it's a question to a shop | [`api/drafts`](src/app/api/drafts/route.ts) |
-| Sign the English back, before sending | `POST /sign/generations` with `slg.3.md` | [`api/drafts/[id]/sign`](src/app/api/drafts/%5Bid%5D/sign/route.ts) |
+| Read the customer's signing | `POST /files`, then `POST /sign/translations` with `iris.5.glance` and a hint about the kind of place being asked | [`api/drafts`](src/app/api/drafts/route.ts) |
+| Sign the English back beside the customer's video, before sending | `POST /sign/generations` with `slg.3.md` | [`api/drafts/[id]/sign`](src/app/api/drafts/%5Bid%5D/sign/route.ts) |
 | Sign the shop's reply | `POST /sign/generations` with `slg.3.md` | [`api/messages/[id]/reply`](src/app/api/messages/%5Bid%5D/reply/route.ts) |
 
 Jobs carry an `Idempotency-Key`, so a retry after a 429 or 503 doesn't start a second one. A daily allowance keeps the public demo inside its credit, and the customer is told plainly if it runs out. The client is [`src/lib/signspeak.ts`](src/lib/signspeak.ts).
@@ -68,4 +96,4 @@ pnpm check
 
 That runs the linter, the type check and the app's tests. The n8n node has its own: `cd n8n-node && npm test`.
 
-Built for the IRIS 5 hackathon, December 2026. Juniper & Thread is a made-up shop. [MIT licence](LICENSE).
+Built for the IRIS 5 hackathon, December 2026. Juniper & Thread is a made-up shop. The study is Mack et al., "Social App Accessibility for Deaf Signers", CSCW 2020. [MIT licence](LICENSE).

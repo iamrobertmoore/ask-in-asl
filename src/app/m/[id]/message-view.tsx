@@ -48,7 +48,7 @@ function SignedReply({ id, token }: { id: string; token: string }) {
         {showing ? "Hide the signed reply" : "Watch the reply in ASL"}
       </button>
       {showing && (
-        <p className="text-[0.95rem] text-paper-dim">Sign-Speak&apos;s avatar signs the shop&apos;s written reply.</p>
+        <p className="text-[0.95rem] text-paper-dim">Sign-Speak&apos;s avatar signs the written reply.</p>
       )}
     </div>
   );
@@ -106,7 +106,7 @@ export function MessageView() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[30rem] flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
       <div className="-mx-5">
-        <TopBar right={state.kind === "ready" ? "Juniper & Thread" : null} />
+        <TopBar right={state.kind === "ready" ? state.m.shopName : null} />
       </div>
 
       {state.kind === "loading" && <p className="mt-10 text-[1.125rem] text-paper-dim" role="status">Loading your message…</p>}
@@ -145,7 +145,7 @@ export function MessageView() {
               </div>
             </div>
             <p className="mt-3 text-[0.95rem] text-paper-dim">
-              {state.m.clipPath ? "Your video went with it. The shop's link to it lasts 30 days." : "Text only. Your video was not sent."}
+              {state.m.clipPath ? "Your video went with it. Their link to it lasts 30 days." : "Text only. Your video was not sent."}
             </p>
           </section>
 
@@ -153,7 +153,7 @@ export function MessageView() {
             <h2 id="reply" className="text-[1rem] text-paper-dim">
               {state.m.reply ? (
                 <span className="flex items-baseline justify-between gap-3">
-                  <span>Juniper &amp; Thread replied</span>
+                  <span>{state.m.shopName} replied</span>
                   <time dateTime={state.m.reply.at}>{when(state.m.reply.at)}</time>
                 </span>
               ) : (
@@ -169,7 +169,7 @@ export function MessageView() {
               </>
             ) : (
               <p className="mt-2 rounded-[1.25rem] border-2 border-dashed border-wall-lit px-4 py-4 text-[1.0625rem] text-paper-dim">
-                {state.m.customer.email ? `No reply yet. It comes to ${state.m.customer.email} and shows here too.` : "No reply yet. It shows here when the shop answers."}
+                {state.m.customer.email ? `No reply yet. It comes to ${state.m.customer.email} and shows here too.` : "No reply yet. It shows here when they answer."}
               </p>
             )}
           </section>
@@ -178,7 +178,7 @@ export function MessageView() {
             {confirming ? (
               <div className="rounded-[1.25rem] bg-room-deep p-4">
                 <p className="text-[1.0625rem] font-bold">Delete this message and its video?</p>
-                <p className="mt-1 text-[0.95rem] text-paper-dim">This cannot be undone. The shop keeps any copy it already saved.</p>
+                <p className="mt-1 text-[0.95rem] text-paper-dim">This cannot be undone. {state.m.shopName} keeps any copy it already saved.</p>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <Button variant="ghost" onClick={() => setConfirming(false)} disabled={busy}>
                     Keep it

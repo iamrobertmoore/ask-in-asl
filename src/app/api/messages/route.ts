@@ -14,13 +14,16 @@ export async function POST(request: Request) {
   const draft = await s.getJSON<Draft>(draftPath(parsed.data.draftId));
   if (!draft || draft.inboxId !== inbox) return jsonError(404, "That recording was not found. It may have expired.");
   if (!draft.machineEnglish) return jsonError(409, "The translation is not finished yet.");
-  const theShop = shop(draft.shopId);
-  if (!theShop) return jsonError(404, "That shop was not found.");
+  const theShop = await shop(draft.shopId);
+  if (!theShop) return jsonError(404, "That button was not found. It may have expired.");
 
   // Where email works, the reply needs an address. Where it does not, no address is kept.
   const emailOn = mailConfigured();
   if (emailOn && !parsed.data.customerEmail) return jsonError(400, "Please add your email, so the shop can reply.");
-  const { message, deleteToken } = await createMessage(s, draft, { ...parsed.data, customerEmail: emailOn ? parsed.data.customerEmail : null });
+  const { message, deleteToken } = await createMessage(s, draft, { ...parsed.data, customerEmail: emailOn ? parsed.data.customerEmail : null }, new Date(), {
+    inboxId: theShop.inboxId ?? undefined,
+    shopName: theShop.name,
+  });
   // The signed-back check was only for the signer's review.
   if (draft.signedDraft) await forgetGeneration(draft.signedDraft.generationId);
   if (message.clipPath && process.env.BLOB_READ_WRITE_TOKEN) {
@@ -29,7 +32,7 @@ export async function POST(request: Request) {
 
   const base = siteUrl(request);
   const clipUrl = message.clipPath ? `${base}/api/messages/${message.id}/clip?k=${signLink(message.id)}` : null;
-  const replyUrl = `${base}/inbox#${message.id}`;
+  const replyUrl = `${base}/inbox${theShop.inboxId ? `/${theShop.id}` : ""}#${message.id}`;
   if (theShop.webhook) {
     const r = await deliverWebhook(theShop.webhook.url, theShop.webhook.secret, approvedPayload(message, theShop.name, { clipUrl, replyUrl }));
     message.delivery.toAutomation = r.delivered ? "sent" : "failed";

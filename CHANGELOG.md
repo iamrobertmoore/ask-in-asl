@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Make your own button at `/add`: name a shop, clinic, housing office or school and get one line to paste, a link to try and a private inbox. `public/button.js` adds the button to any page. Each kind of place sends Sign-Speak its own hint. Only a hash of the inbox key is stored, and buttons are removed after 30 days.
+- The avatar now signs the English back as soon as it arrives, beside the customer's own clip, instead of waiting for a tap.
+- "Check these first" on the review step points at dates, days, times, numbers and negatives in the English, and says when a question has come back as a statement.
+- Signed instructions at the start, by Sign-Speak's avatar.
+- New sample clip: a question about a wool allergy that comes back as a statement.
+- The read-back test: 24 messages signed by the avatar and read back by IRIS, with every result, in `docs/read-back-test.md` and `examples/read-back-test`.
 - "Try it with a sample clip" on the demo shop, for visitors who can't record. The clip is translated live like any other, and the review step says what it really says so anyone can check the English.
 - Upright phone clips are shown whole on the review step instead of cropped to 4:3, so hands and face are never cut off.
 - On a wide screen the shop inbox opens on the newest message. A new arrival never replaces a half-written reply.

@@ -1,0 +1,24 @@
+shop|I'm allergic to wool. Does the lining of the blue jacket have any wool in it?
+shop|I put the wrong address on my order, and it ships today. Can you change it before it goes out?
+shop|Do you ship to New York?
+shop|Can I return the red sweater if it does not fit my son?
+shop|My order arrived with two hats, but I paid for three. Can you send the missing one?
+shop|Is the baby blanket safe for the dryer, or should I wash it by hand?
+health|I am allergic to penicillin. Is this medicine safe for me?
+health|My appointment is on Tuesday at 3. Can I move it to Thursday morning?
+health|Should I take this pill before food or after food?
+health|My daughter has a fever of 102. Do you have any appointments today?
+health|I need an ASL interpreter for my appointment on January 5.
+health|I ran out of my blood pressure medicine. Can you refill it this week?
+housing|There is no heat in my apartment. It has been cold for three days. When can someone come?
+housing|The smoke alarm has no flashing light and I am deaf. Can you replace it?
+housing|Water is leaking from the ceiling in my bathroom.
+housing|I paid my rent on the first. Why did I get a late fee?
+housing|My key does not open the front door anymore.
+housing|Please text me before you come. I will not hear you knock.
+school|My son is sick and will not be in class today.
+school|Will there be an interpreter at the parent meeting on Friday?
+school|My daughter forgot her lunch. Can I bring it at 11?
+school|Which form do I need to sign for the field trip?
+school|Someone is bullying my son on the bus. Who should I talk to?
+school|What time does school start after the holiday?
