@@ -32,9 +32,9 @@ There's no login. Every visitor gets a private inbox, so you only see what you s
 
 | Do this | What happens |
 | - | - |
-| Open [the demo shop](https://ask-in-asl.vercel.app/shop), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip** | The clip is translated live, in about 20 seconds. The sample asks if a blanket is safe for a baby. In 18 runs on 24 December it came back as a statement every time, not a question. |
-| Fix it, choose text only or text and video, then send | The shop gets the English you approved, with your corrections marked. It gets your video only if you chose to share it. |
-| Open [the inbox](https://ask-in-asl.vercel.app/inbox) in the same browser and reply as the shop | Your reply appears on the customer's own page, in writing and signed by the avatar. |
+| Open [the demo pharmacy](https://ask-in-asl.vercel.app/pharmacy), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip** | The clip is translated live, in about 20 seconds. The sample asks if a medicine is safe for someone allergic to penicillin. I picked it from the test because it goes wrong: in 10 runs on 24 December it came back every time as "This medicine is safe for me." |
+| Fix it, choose text only or text and video, then send | The pharmacy gets the English you approved, with your corrections marked. It gets your video only if you chose to share it. |
+| Open [the inbox](https://ask-in-asl.vercel.app/inbox) in the same browser and reply as the pharmacy | Your reply appears on the customer's own page, in writing and signed by the avatar. |
 
 ## Put it on a site
 
@@ -98,4 +98,4 @@ pnpm check
 
 That runs the linter, the type check and the app's tests. The n8n node has its own: `cd n8n-node && npm test`.
 
-Built for the IRIS 5 hackathon, December 2026. Juniper & Thread is a made-up shop. The study is Mack et al., "Social App Accessibility for Deaf Signers", CSCW 2020. [MIT licence](LICENSE).
+Built for the IRIS 5 hackathon, December 2026. Quillwood Pharmacy and Juniper & Thread, the [demo shop](https://ask-in-asl.vercel.app/shop), are made up. The study is Mack et al., "Social App Accessibility for Deaf Signers", CSCW 2020. [MIT licence](LICENSE).

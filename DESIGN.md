@@ -228,6 +228,9 @@ The English set at caption size directly under the clip. Words the signer added 
 ### Motion
 **The Settle.** New content (the English arriving, the sent screen, a reply) settles up 18px out of a 6px blur over 700ms on cubic-bezier(0.16, 1, 0.3, 1), once. Under reduced motion all animation and transitions collapse to 1ms.
 
+### Exception: the demo pharmacy page
+The made-up pharmacy's contact page (/pharmacy) is also someone else's website: ground (#eaf0f6), panel (#fbfdff), ink (#1b2a4a), muted text (#4a5876), leaf green trim (#23724d) and small square corners. Only its "Ask in ASL" card belongs to this system.
+
 ### Exception: the demo shop page
 The made-up shop's own contact page (/shop) is someone else's website and is not part of this system: its own ground (#efe6d8), panel (#f8f3ea), ink (#2c2620), muted text (#5d5247), knit trim (#b4562f) and Young Serif for its name and headline. Only the embedded "Ask in ASL" card on that page belongs to this system, as a room-teal panel. Never use these values or Young Serif on an Ask in ASL surface.
 

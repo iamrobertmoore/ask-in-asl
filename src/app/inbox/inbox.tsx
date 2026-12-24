@@ -16,7 +16,7 @@ const onHash = (cb: () => void) => {
 };
 
 export function Inbox({ shopId }: { shopId?: string }) {
-  const [name, setName] = useState(shopId ? "Your" : "Juniper & Thread");
+  const [name, setName] = useState(shopId ? "Your" : "Demo");
   const [messages, setMessages] = useState<PublicMessage[] | null>(null);
   // On a wide screen the newest message opens by itself. Fixed at first load, so a new arrival never replaces a half-written reply.
   const [firstId, setFirstId] = useState<string | null>(null);
@@ -27,7 +27,9 @@ export function Inbox({ shopId }: { shopId?: string }) {
       fetch(shopId ? `/api/inbox?shop=${encodeURIComponent(shopId)}` : "/api/inbox", { cache: "no-store" })
         .then((r) => r.json())
         .then((b: { messages?: PublicMessage[]; shopName?: string }) => {
-          if (b.shopName) setName(b.shopName);
+          // The demo inbox takes the name of the place last written to.
+          const from = b.shopName ?? b.messages?.[0]?.shopName;
+          if (from) setName(from);
           setMessages(b.messages ?? []);
           setFirstId((id) => id ?? b.messages?.[0]?.id ?? null);
         })
@@ -55,7 +57,7 @@ export function Inbox({ shopId }: { shopId?: string }) {
             <span className="h-6 w-0.5 rounded-full bg-wall-lit" aria-hidden="true" />
             <span className="text-[1.0625rem] font-bold">{name} inbox</span>
           </div>
-          <p className="text-[0.95rem] text-paper-dim">{shopId ? "Private: opened with your inbox link." : "Demo: you are playing the shop. Only you see this inbox."}</p>
+          <p className="text-[0.95rem] text-paper-dim">{shopId ? "Private: opened with your inbox link." : "Demo: you are playing the staff. Only you see this inbox."}</p>
         </div>
       </header>
 
@@ -128,9 +130,9 @@ function Empty({ shopId }: { shopId?: string }) {
     <div className="mx-5 mt-2 rounded-[1.25rem] border-2 border-dashed border-rule px-5 py-8 text-center">
       <IconInbox size={32} className="mx-auto text-ink-soft" />
       <p className="mt-3 text-[1.125rem] font-bold">No messages yet.</p>
-      <p className="mt-1 text-[1rem] text-ink-soft">{shopId ? "Questions show here a few seconds after they are sent." : "Ask the shop a question as a customer first."}</p>
-      <ButtonLink href={shopId ? `/ask?shop=${shopId}` : "/shop"} variant="desk" className="mt-5">
-        {shopId ? "Try your button" : "Go to the shop"}
+      <p className="mt-1 text-[1rem] text-ink-soft">{shopId ? "Questions show here a few seconds after they are sent." : "Ask a question as a customer first."}</p>
+      <ButtonLink href={shopId ? `/ask?shop=${shopId}` : "/pharmacy"} variant="desk" className="mt-5">
+        {shopId ? "Try your button" : "Go to the pharmacy"}
       </ButtonLink>
     </div>
   );

@@ -37,11 +37,13 @@ import { look } from "@/lib/look";
 const MAX_CLIP_SECONDS = 90;
 
 /** For visitors who can't record: a clip of Sign-Speak's own avatar, translated live like any other. */
-const SAMPLE = {
-  src: "/demo/sample-blanket.mp4",
-  /** The exact text the avatar was given. */
-  says: "I am allergic to wool. Is this blanket safe for my baby?",
-} as const;
+const SAMPLES = {
+  medicine: { src: "/demo/sample-medicine.mp4", says: "I am allergic to penicillin. Is this medicine safe for me?" },
+  blanket: { src: "/demo/sample-blanket.mp4", says: "I am allergic to wool. Is this blanket safe for my baby?" },
+} as const; // `says` is the exact text the avatar was given
+
+/** The demo places, and the page each one's recorder closes back to. */
+const DEMO_PAGES: Record<string, string> = { demo: "/shop", pharmacy: "/pharmacy" };
 
 type Step =
   | { name: "intro"; problem?: string }
@@ -54,15 +56,20 @@ type Step =
 export function Recorder({
   shopId,
   shopName,
+  kind,
   useBlob,
   emailOn,
 }: {
   shopId: string;
   shopName: string;
+  /** The kind of place, which picks a fitting sample clip. */
+  kind: string;
   useBlob: boolean;
   /** Whether this deployment can send email. Without it, no address is asked for. */
   emailOn: boolean;
 }) {
+  const sample = kind === "health" ? SAMPLES.medicine : SAMPLES.blanket;
+  const demoPage = DEMO_PAGES[shopId];
   const [step, setStep] = useState<Step>({ name: "intro" });
   const [clipUrl, setClipUrl] = useState<string | null>(null);
   const [draftId, setDraftId] = useState<string | null>(null);
@@ -113,7 +120,7 @@ export function Recorder({
   );
 
   const trySample = async () => {
-    const res = await fetch(SAMPLE.src).catch(() => null);
+    const res = await fetch(sample.src).catch(() => null);
     if (!res?.ok) {
       setStep({ name: "intro", problem: "The sample clip did not load. Please try again, or record your own." });
       return;
@@ -130,9 +137,9 @@ export function Recorder({
   };
 
   const close = (
-    <Link href={shopId === "demo" ? "/shop" : "/"} className="grid size-11 shrink-0 place-items-center rounded-full text-paper-dim hover:bg-wall hover:text-paper">
+    <Link href={demoPage ?? "/"} className="grid size-11 shrink-0 place-items-center rounded-full text-paper-dim hover:bg-wall hover:text-paper">
       <IconClose size={22} />
-      <span className="sr-only">{shopId === "demo" ? `Close and go back to ${shopName}` : "Close"}</span>
+      <span className="sr-only">{demoPage ? `Close and go back to ${shopName}` : "Close"}</span>
     </Link>
   );
 
@@ -166,7 +173,7 @@ export function Recorder({
         <Review
           draftId={draftId}
           clipUrl={clipUrl}
-          sampleSays={isSample ? SAMPLE.says : undefined}
+          sampleSays={isSample ? sample.says : undefined}
           machine={machine}
           english={english}
           onChange={setEnglish}
@@ -186,7 +193,7 @@ export function Recorder({
           onSent={(sent) => setStep({ name: "sent", sent, english })}
         />
       )}
-      {step.name === "sent" && <Sent demo={shopId === "demo"} shopName={shopName} sent={step.sent} machine={machine} english={step.english} />}
+      {step.name === "sent" && <Sent demo={!!demoPage} shopName={shopName} sent={step.sent} machine={machine} english={step.english} />}
     </main>
   );
 }

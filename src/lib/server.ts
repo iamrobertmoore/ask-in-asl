@@ -4,7 +4,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { createSignSpeak, type SignSpeak } from "./signspeak";
 import { newId, type Message } from "./messages";
-import { getShop, KINDS, opensShop, SHOP_ID, type StoredShop } from "./shops";
+import { getShop, KINDS, opensShop, SHOP_ID, type Kind, type StoredShop } from "./shops";
 import { SHOP_HINT } from "./signspeak";
 import { store } from "./store";
 
@@ -16,9 +16,10 @@ export interface Shop {
   tagline: string;
   /** Optional: the shop's own automation (an n8n Webhook node) receives each approved message, signed. */
   webhook: { url: string; secret: string } | null;
+  kind: Kind;
   /** Told to Sign-Speak with each clip. */
   hint: string;
-  /** Set when someone made this button for their own site. Null for the demo shop, where the visitor plays both sides. */
+  /** Set when someone made this button for their own site. Null for the demo places, where the visitor plays both sides. */
   inboxId: string | null;
 }
 
@@ -35,15 +36,27 @@ export const SHOPS: Record<string, Shop> = {
     email: null,
     tagline: "Small-batch knitwear, shipped across the United States",
     webhook: null,
+    kind: "shop",
     hint: SHOP_HINT,
+    inboxId: null,
+  },
+  pharmacy: {
+    id: "pharmacy",
+    name: "Quillwood Pharmacy",
+    email: null,
+    tagline: "Prescriptions and advice",
+    webhook: null,
+    kind: "health",
+    hint: KINDS.health.hint,
     inboxId: null,
   },
 };
 
 export async function shop(id: string): Promise<Shop | null> {
   if (id === "demo") return { ...SHOPS.demo, webhook: demoWebhook() };
+  if (id === "pharmacy") return SHOPS.pharmacy;
   const made = await getShop(store(), id);
-  return made && { id: made.id, name: made.name, email: null, tagline: "", webhook: null, hint: KINDS[made.kind].hint, inboxId: made.inboxId };
+  return made && { id: made.id, name: made.name, email: null, tagline: "", webhook: null, kind: made.kind, hint: KINDS[made.kind].hint, inboxId: made.inboxId };
 }
 
 const shopCookie = (id: string) => `aia_${id}`;

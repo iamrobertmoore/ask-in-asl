@@ -1,11 +1,23 @@
 "use client";
-// The shop's ordinary written form. In the demo it sends nothing and says so.
+// The demo sites' ordinary written form. In the demo it sends nothing and says so.
 import { useState } from "react";
 
-const field =
-  "mt-1.5 w-full rounded-xl border-2 border-oat-rule bg-white/70 px-4 py-3 text-[1.0625rem] text-wool focus:border-wool focus:outline-none";
+const LOOKS = {
+  shop: {
+    field: "rounded-xl border-oat-rule bg-white/70 text-wool focus:border-wool",
+    button: "rounded-full bg-wool text-oat-sheet hover:bg-wool-lit",
+    note: "text-wool-soft",
+  },
+  pharmacy: {
+    field: "rounded-md border-ward-rule bg-white text-navy focus:border-navy",
+    button: "rounded-md bg-navy text-ward-sheet hover:bg-navy-lit",
+    note: "text-navy-soft",
+  },
+} as const;
 
-export function ContactForm() {
+export function ContactForm({ look = "shop" }: { look?: keyof typeof LOOKS }) {
+  const { field: fieldLook, button, note } = LOOKS[look];
+  const field = `mt-1.5 w-full border-2 px-4 py-3 text-[1.0625rem] focus:outline-none ${fieldLook}`;
   const [tried, setTried] = useState(false);
   return (
     <form
@@ -25,12 +37,12 @@ export function ContactForm() {
       </label>
       <button
         type="submit"
-        className="min-h-13 rounded-full bg-wool px-6 text-[1.0625rem] font-bold text-oat-sheet transition-colors hover:bg-wool-lit"
+        className={`min-h-13 px-6 text-[1.0625rem] font-bold transition-colors ${button}`}
       >
         Send message
       </button>
       {tried && (
-        <p role="status" className="text-[1rem] text-wool-soft">
+        <p role="status" className={`text-[1rem] ${note}`}>
           This demo form does not send. Try Ask in ASL instead.
         </p>
       )}

@@ -24,11 +24,12 @@ export default function Home() {
               it goes, and get the answer in writing or in ASL.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink id="try" href="/shop" className="min-h-16 px-8 text-[1.1875rem]">
+              <ButtonLink id="try" href="/pharmacy" className="min-h-16 px-8 text-[1.1875rem]">
                 Try it as a customer <IconSend />
               </ButtonLink>
             </div>
-            <p className="mt-4 text-[0.95rem] text-paper-dim">Works on your phone. Don&apos;t sign? Use the sample clip.</p>
+            <p className="mt-4 text-[0.95rem] text-paper-dim">Works on your phone. Don&apos;t sign? Use the sample clip. There&apos;s a{" "}
+              <Link href="/shop" className="text-paper underline underline-offset-4">demo shop</Link> too.</p>
             <p className="mt-8 max-w-[46ch] border-t-2 border-wall pt-5 text-[1rem] leading-relaxed text-paper-dim">
               In a{" "}
               <a href="https://doi.org/10.1145/3415196" className="font-bold text-paper underline underline-offset-4">
@@ -52,15 +53,15 @@ export default function Home() {
                 English. 14 kept their meaning. Of the 10 that changed, 8 had a confidence of 95% or higher.
               </p>
               <p className="mt-4 max-w-[46ch] text-[1.0625rem] leading-relaxed text-paper-dim">
-                A score can&apos;t catch that. The person who signed can, so nothing goes until they approve it.
+                The score doesn&apos;t show which ones changed, so nothing goes until the person who signed has checked it.
               </p>
             </div>
             <figure>
               <ul className="space-y-7">
                 <Changed
-                  to="To a pharmacy"
-                  signed="I am allergic to penicillin. Is this medicine safe for me?"
-                  back="I'm allergic to penicillin. This medicine is safe for me."
+                  to="To a school"
+                  signed="Someone is bullying my son on the bus. Who should I talk to?"
+                  back="Someone bullied my son on the bus."
                 />
                 <Changed
                   to="To a clinic"
@@ -134,9 +135,9 @@ export default function Home() {
         <section className="bg-wall">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-14 md:px-8">
             <p className="max-w-[30ch] text-[1.75rem] leading-tight font-extrabold tracking-[-0.015em]">
-              Try both sides: ask as a customer, then answer as the shop.
+              Try both sides: ask as the customer, then answer as the pharmacy.
             </p>
-            <ButtonLink href="/shop" className="min-h-16 px-8 text-[1.1875rem]">
+            <ButtonLink href="/pharmacy" className="min-h-16 px-8 text-[1.1875rem]">
               Try it as a customer <IconSend />
             </ButtonLink>
           </div>
@@ -145,7 +146,7 @@ export default function Home() {
 
       <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-8 text-[0.95rem] text-paper-dim md:px-8">
         <span>Built for the IRIS 5 hackathon with Sign-Speak&apos;s API.</span>
-        <span>Juniper &amp; Thread is a made-up demo shop.</span>
+        <span>Quillwood Pharmacy and Juniper &amp; Thread are made up for this demo.</span>
       </footer>
     </div>
   );
@@ -164,10 +165,16 @@ function Changed({ to, signed, back }: { to: string; signed: string; back: strin
   return (
     <li>
       <p className="text-[0.95rem] text-paper-dim">{to}</p>
-      <p className="mt-1 text-[1.5rem] leading-[1.3] font-bold text-pretty">{back}</p>
-      <p className="mt-1.5 text-[1.0625rem] text-paper-dim">
-        Signed: <span className="text-amber">{signed}</span>
-      </p>
+      <dl className="mt-1.5 grid gap-1.5">
+        <div>
+          <dt className="text-[0.95rem] text-paper-dim">Signed</dt>
+          <dd className="text-[1.1875rem] leading-snug text-pretty">{signed}</dd>
+        </div>
+        <div>
+          <dt className="text-[0.95rem] text-paper-dim">Came back as</dt>
+          <dd className="text-[1.375rem] leading-snug font-bold text-pretty text-amber">{back}</dd>
+        </div>
+      </dl>
     </li>
   );
 }
@@ -180,12 +187,12 @@ function Phone() {
         <div className="flex items-center justify-between gap-2 px-1 pb-3 text-[0.8rem] text-paper-dim">
           <span className="font-extrabold text-paper">Ask in ASL</span>
           <span className="flex items-center gap-1.5">
-            To Juniper &amp; Thread <IconClose size={14} />
+            To Quillwood Pharmacy <IconClose size={14} />
           </span>
         </div>
         <video
-          src="/demo/sample-blanket.mp4"
-          poster="/demo/sample-blanket.jpg"
+          src="/demo/sample-medicine.mp4"
+          poster="/demo/sample-medicine.jpg"
           autoPlay
           muted
           loop
@@ -196,7 +203,7 @@ function Phone() {
         />
         <p className="mt-4 px-1 text-[0.85rem] text-paper-dim">Is this what you signed?</p>
         <p className="mt-1 px-1 text-[1.25rem] leading-[1.35] font-bold text-pretty">
-          I&apos;m allergic to wool, so this blanket is safe for my baby.
+          I&apos;m allergic to penicillin. This medicine is safe for me.
         </p>
         <p className="mt-3 inline-flex items-center gap-2 rounded-full border-2 border-amber px-3 py-0.5 text-[0.95rem] font-bold">
           <span className="text-[1.1rem] leading-none text-amber" aria-hidden="true">?</span> Not a question
@@ -214,7 +221,7 @@ function Phone() {
         </span>
       </div>
       <figcaption className="mt-3 text-center text-[1rem] leading-snug text-paper">
-        What was signed: &ldquo;I am allergic to wool. Is this blanket safe for my baby?&rdquo; The signer catches it here.
+        What was signed: &ldquo;I am allergic to penicillin. Is this medicine safe for me?&rdquo; The signer catches it here.
       </figcaption>
     </figure>
   );

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- A demo pharmacy at `/pharmacy`, with a question about a penicillin allergy as its sample clip. Buttons made for a clinic or pharmacy offer the same sample. The demo shop is still at `/shop`.
+- The landing page shows what was signed before what came back.
 - A demo at the top of the README, recorded from the live site.
 - The signed instructions can be paused.
 - Make your own button at `/add`: name a shop, clinic, housing office or school and get one line to paste, a link to try and a private inbox. `public/button.js` adds the button to any page. Each kind of place sends Sign-Speak its own hint. Only a hash of the inbox key is stored, and buttons are removed after 30 days.

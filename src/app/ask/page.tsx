@@ -10,11 +10,11 @@ export const metadata: Metadata = { title: "Ask a question" };
 
 async function Flow({ searchParams }: { searchParams: PageProps<"/ask">["searchParams"] }) {
   const sp = await searchParams;
-  const shopId = typeof sp.shop === "string" ? sp.shop : "demo";
+  const shopId = typeof sp.shop === "string" ? sp.shop : "pharmacy";
   await connection();
   const s = await shop(shopId);
   if (!s) notFound();
-  return <Recorder shopId={s.id} shopName={s.name} useBlob={!!process.env.BLOB_READ_WRITE_TOKEN} emailOn={mailConfigured()} />;
+  return <Recorder shopId={s.id} shopName={s.name} kind={s.kind} useBlob={!!process.env.BLOB_READ_WRITE_TOKEN} emailOn={mailConfigured()} />;
 }
 
 export default function AskPage(props: PageProps<"/ask">) {
