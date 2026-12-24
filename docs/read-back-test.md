@@ -52,7 +52,7 @@ This is one run of each, on avatar signing. A change may come from the avatar's 
 | Copy, 165 KB | I'm a famous wool. This blanket is safe for my baby. | 97% |
 | Copy, 121 KB | I'm allergic to wool, so this blanket is safe for my baby. | 99% |
 
-One of the five came back as a question. The last file is the app's sample clip. I picked it because it shows why the check is there, and it gave the same English all four times I ran it.
+One of the five came back as a question. The last file is the app's sample clip. I picked it because it shows why the check is there. I ran it 18 times that day: the wording changed a little between runs ("so this blanket is safe", "This blanket is safe", "so I need to make sure this blanket is safe"), and it was a statement every time.
 
 ## What the app does with this
 

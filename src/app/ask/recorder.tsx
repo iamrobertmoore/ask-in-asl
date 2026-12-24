@@ -284,6 +284,9 @@ function Guide() {
         muted
         loop
         playsInline
+        controls
+        controlsList="nofullscreen nodownload noremoteplayback"
+        disablePictureInPicture
         className="aspect-[4/3] max-h-[30dvh] w-full bg-guide object-contain"
         aria-label="How it works, in ASL"
       />

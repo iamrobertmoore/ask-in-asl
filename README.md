@@ -30,7 +30,7 @@ There's no login. Every visitor gets a private inbox, so you only see what you s
 
 | Do this | What happens |
 | - | - |
-| Open [the demo shop](https://ask-in-asl.vercel.app/shop), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip** | The clip is translated live, in about 20 seconds. The sample asks if a blanket is safe for a baby. It has come back each time as a statement that the blanket is safe. |
+| Open [the demo shop](https://ask-in-asl.vercel.app/shop), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip** | The clip is translated live, in about 20 seconds. The sample asks if a blanket is safe for a baby. In 18 runs on 24 December it came back as a statement every time, not a question. |
 | Fix it, choose text only or text and video, then send | The shop gets the English you approved, with your corrections marked. It gets your video only if you chose to share it. |
 | Open [the inbox](https://ask-in-asl.vercel.app/inbox) in the same browser and reply as the shop | Your reply appears on the customer's own page, in writing and signed by the avatar. |
 
