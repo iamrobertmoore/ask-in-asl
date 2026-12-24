@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- A demo at the top of the README, recorded from the live site.
+- The signed instructions can be paused.
 - Make your own button at `/add`: name a shop, clinic, housing office or school and get one line to paste, a link to try and a private inbox. `public/button.js` adds the button to any page. Each kind of place sends Sign-Speak its own hint. Only a hash of the inbox key is stored, and buttons are removed after 30 days.
 - The avatar now signs the English back as soon as it arrives, beside the customer's own clip, instead of waiting for a tap.
 - "Check these first" on the review step points at dates, days, times, numbers and negatives in the English, and says when a question has come back as a statement.

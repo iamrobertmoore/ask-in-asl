@@ -1,3 +1,5 @@
+![A question signed in ASL comes back in English as a statement. The customer fixes it on their phone, sends it, and it arrives in the shop inbox.](docs/demo.gif)
+
 # Ask in ASL
 
 **A button for any contact page. Sign your question in ASL, check the English, send it, and get the answer in writing or in ASL.**
