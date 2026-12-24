@@ -885,7 +885,7 @@ function Sent({ demo, shopName, sent, machine, english }: { demo: boolean; shopN
         </ButtonLink>
         {demo && (
           <ButtonLink href="/inbox" variant="ghost">
-            Now play the shop: open its inbox
+            Now answer it: open the inbox
           </ButtonLink>
         )}
       </div>

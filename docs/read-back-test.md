@@ -2,7 +2,7 @@
 
 I wrote 24 messages a Deaf customer, patient, tenant or parent might send, and ran each one through Sign-Speak in both directions: the avatar (`slg.3.md`) signed it, and IRIS (`iris.5.glance`) read the signing back into English, with the same kind of hint the app sends.
 
-**14 of the 24 came back with their meaning intact. In 10 the meaning changed, and 8 of those 10 had a confidence of 95% or higher.** So confidence alone can't decide which messages are safe to send. The person who signed can.
+**14 of the 24 came back with their meaning intact. In 10 the meaning changed, and 8 of those 10 had a confidence of 95% or higher.** So confidence alone can't decide which messages are safe to send, and the app asks the person who signed to check each one.
 
 This is one run of each, on avatar signing. A change may come from the avatar's signing or from the reading of it, and people sign differently from an avatar, so these numbers say nothing about how IRIS does with a person. I judged "meaning changed" myself by comparing the two English sentences.
 
