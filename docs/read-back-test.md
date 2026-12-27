@@ -65,3 +65,5 @@ The demo pharmacy's sample is the same question signed by a person, an ASL inter
 - The signer edits, signs again or approves. The shop sees what was changed.
 
 The raw results are in [`results-2026-12-24.json`](../examples/read-back-test/results-2026-12-24.json). To run it yourself, see [`run.py`](../examples/read-back-test/run.py); it needs a Sign-Speak API key and uses a few cents of credit for each message.
+
+I also tried the larger models on that clip the same day. `iris.5.view` and `iris.5.gaze`, with the app's hint and with a line added to it saying the signer is asking a question, gave the statement in 10 of 11 runs. The one question came from `iris.5.gaze` with the added line, at 66%. So the app keeps `iris.5.glance`, which is faster, and offers the question to the signer instead.

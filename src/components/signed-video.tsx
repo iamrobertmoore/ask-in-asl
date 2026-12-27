@@ -1,6 +1,6 @@
 "use client";
 // English signed back by Sign-Speak's avatar: a hook that polls until the video is ready, and the frame that shows it.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type Signed =
   | { status: "idle" }
@@ -9,6 +9,8 @@ export type Signed =
   | { status: "failed"; error: string };
 
 const POLL_MS = 2500;
+/** The avatar signs fast. It starts slowed down, and the viewer can switch. */
+const SLOW = 0.6;
 
 /** Polls a signed-video status route while `active`. `nonce` restarts polling after a new request. */
 export function useSigned(statusUrl: string, active: boolean, nonce = 0): Signed {
@@ -57,12 +59,23 @@ export function SignedFrame({
   className?: string;
   compact?: boolean;
 }) {
+  const [slow, setSlow] = useState(true);
+  const video = useRef<HTMLVideoElement>(null);
+  // A new source resets the rate, so set it when the clip loads as well as on a tap.
+  const pace = () => {
+    if (video.current) video.current.playbackRate = slow ? SLOW : 1;
+  };
+  useEffect(pace, [slow]);
+
   return (
     <figure className={className}>
       <div className="overflow-hidden rounded-[1.25rem] bg-wall-lit">
         {state.status === "ready" ? (
           <video
             key={state.videoUrl}
+            ref={video}
+            onLoadedMetadata={pace}
+            onPlay={pace}
             src={state.videoUrl}
             autoPlay
             muted
@@ -85,6 +98,15 @@ export function SignedFrame({
       </div>
       {/* Below the video, never over it: the face and hands carry the meaning. */}
       {compact && <figcaption className="mt-1.5 text-center text-[0.95rem] font-bold text-paper">{label}</figcaption>}
+      {state.status === "ready" && (
+        <button
+          type="button"
+          onClick={() => setSlow((v) => !v)}
+          className="mx-auto mt-1 flex min-h-11 items-center px-2 text-[0.95rem] text-paper-dim underline underline-offset-4 hover:text-paper"
+        >
+          {slow ? "Play at full speed" : "Slow it down"}
+        </button>
+      )}
     </figure>
   );
 }

@@ -31,7 +31,7 @@ import {
   type SentMessage,
 } from "@/lib/clip-client";
 import { wordDiff, hasEdits } from "@/lib/diff";
-import { look } from "@/lib/look";
+import { asQuestion, look } from "@/lib/look";
 
 /** Same limit the server enforces in lib/messages (which the browser cannot import). */
 const MAX_CLIP_SECONDS = 90;
@@ -489,13 +489,15 @@ function Working({ clipUrl, phase }: { clipUrl: string; phase: "uploading" | "re
 }
 
 /** The signer's clip. An upright phone clip is shown whole: cropping it could cut off hands, and hands carry the meaning. */
-function Clip({ src, breathing = false, half = false }: { src: string; breathing?: boolean; half?: boolean }) {
+function Clip({ src, breathing = false, half = false, short = false }: { src: string; breathing?: boolean; half?: boolean; short?: boolean }) {
   const [upright, setUpright] = useState(false);
   const shape = !upright
     ? "aspect-[4/3] max-h-[32dvh] object-cover"
     : half
       ? "aspect-[3/4] max-h-[36dvh] object-contain"
-      : "h-[36dvh] object-contain";
+      : short
+        ? "h-[28dvh] object-contain"
+        : "h-[36dvh] object-contain";
   return (
     <div className={`overflow-hidden rounded-[1.5rem] bg-room-deep shadow-clip ${breathing ? "animate-breathe" : ""}`}>
       <video
@@ -542,13 +544,12 @@ function Review({
   const empty = english.trim().length === 0;
   const changed = hasEdits(wordDiff(machine, english));
 
-  // The English signed back by the avatar, beside the signer's own clip. It starts by itself: checking English by
-  // reading English is the hard way round for many signers.
-  const [signing, setSigning] = useState(!!draftId && !empty);
+  // The English signed back by the avatar, beside the signer's own clip. Only when the signer asks: a second person
+  // signing on screen pulls the eye away from your own clip.
+  const [signing, setSigning] = useState(false);
   const [nonce, setNonce] = useState(0);
   const [signError, setSignError] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
-  const started = useRef(false);
   const signed = useSigned(`/api/drafts/${draftId}/sign`, signing && !!draftId, nonce);
   const stale = signed.status === "ready" && signed.text !== undefined && signed.text !== english.trim();
 
@@ -573,14 +574,6 @@ function Review({
   };
 
   useEffect(() => {
-    if (started.current || !draftId || empty) return;
-    started.current = true;
-    void requestSigning();
-    // Once, when the English arrives. After an edit the signer asks again with "Sign my new words".
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     if (editing) {
       const el = box.current;
       el?.focus();
@@ -600,7 +593,7 @@ function Review({
             <SignedFrame state={signed} label="The English" compact />
           </div>
         ) : (
-          <Clip src={clipUrl} />
+          <Clip src={clipUrl} short />
         )}
       </div>
       <section className="animate-settle pt-4" aria-labelledby="q">
@@ -625,14 +618,19 @@ function Review({
         ) : (
           <Caption machine={machine} english={english} className="mt-2" />
         )}
-        {!editing && machine && <CheckFirst english={english} />}
+        {!editing && machine && <CheckFirst english={english} onChange={onChange} />}
         {sampleSays && machine && (
           <p className="mt-3 text-[0.95rem] text-paper-dim">The sample really says: “{sampleSays}”</p>
         )}
         {changed && !editing && (
           <p className="mt-3 flex items-center gap-2 text-[0.95rem] text-paper-dim">
             <span className="inline-block h-[3px] w-5 rounded-full bg-amber" aria-hidden="true" />
-            Your changes. They are marked for {shopName} too.
+            <span>
+              Your changes. They are marked for {shopName} too.{" "}
+              <button type="button" onClick={() => onChange(machine)} className="-my-3 py-3 font-bold text-paper underline underline-offset-4">
+                Undo
+              </button>
+            </span>
           </p>
         )}
         {!editing && machine && (
@@ -689,22 +687,34 @@ function Review({
 }
 
 /** Points at the words that change a message when they are wrong, and at a question that came back as a statement. */
-function CheckFirst({ english }: { english: string }) {
+function CheckFirst({ english, onChange }: { english: string; onChange: (s: string) => void }) {
   const { words, statement } = look(english);
   if (!statement && words.length === 0) return null;
   return (
-    <div className="mt-4 rounded-2xl bg-wall px-4 py-3">
-      <h2 className="text-[0.95rem] text-paper-dim">Check these first</h2>
-      <ul className="mt-2 flex flex-wrap gap-2 text-[1.0625rem] font-bold">
-        {statement && (
-          <li className="flex items-center gap-2 rounded-full border-2 border-amber px-3 py-1">
-            <span className="text-[1.25rem] leading-none text-amber" aria-hidden="true">?</span> Not a question
-          </li>
-        )}
-        {words.map((w) => (
-          <li key={w} className="rounded-full border-2 border-paper-quiet px-3 py-1">{w}</li>
-        ))}
-      </ul>
+    <div className="mt-4 flex flex-col gap-3">
+      {statement && (
+        <button
+          type="button"
+          onClick={() => onChange(asQuestion(english))}
+          className="flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-amber px-4 py-2 text-left hover:bg-wall"
+        >
+          <span className="text-[1.75rem] leading-none font-extrabold text-amber" aria-hidden="true">?</span>
+          <span>
+            <span className="block text-[1.0625rem] font-bold">Was it a question?</span>
+            <span className="block text-[0.95rem] text-paper-dim">{asQuestion(english)}</span>
+          </span>
+        </button>
+      )}
+      {words.length > 0 && (
+        <div className="rounded-2xl bg-wall px-4 py-3">
+          <h2 className="text-[0.95rem] text-paper-dim">Check these first</h2>
+          <ul className="mt-2 flex flex-wrap gap-2 text-[1.0625rem] font-bold">
+            {words.map((w) => (
+              <li key={w} className="rounded-full border-2 border-paper-quiet px-3 py-1">{w}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

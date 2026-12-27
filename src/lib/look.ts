@@ -31,3 +31,32 @@ export function look(english: string): Look {
   });
   return { words: words.slice(0, 6), statement: text.length > 0 && !text.includes("?") };
 }
+
+const SUBJECT = "(?:this|that|these|those|it|there|i|you|we|they|he|she|(?:the|my|your|our|their|his|her|a|an)(?: [\\w-]+){1,3}|(?:this|that|these|those)(?: [\\w-]+){1,2})";
+const ASKING = new RegExp(`^(${SUBJECT}) (is|are|was|were|can|could|will|would|should)\\b(?! (?:not|never)\\b)([^,;]*)$`, "i");
+const SHORT: [RegExp, string][] = [
+  [/^(you|we|they)['’]re\b/i, "$1 are"],
+  [/^(it|that|there|he|she)['’]s\b/i, "$1 is"],
+  [/^(i|you|we|they|he|she|it)['’]ll\b/i, "$1 will"],
+];
+
+/**
+ * The same English with its last sentence asked instead of stated: "This medicine is safe for me." becomes "Is this
+ * medicine safe for me?". Word order changes only for a plain subject and verb. Anything else keeps its words and gets
+ * a question mark, so this can never add or drop a word that carries meaning. The signer sees the result before it is used.
+ */
+export function asQuestion(english: string): string {
+  const text = english.trim();
+  const at = Math.max(...[...text.matchAll(/[.!]\s+(?=\S)/g)].map((m) => m.index + m[0].length), 0);
+  const before = text.slice(0, at);
+  let last = text.slice(at).replace(/[.!\s]+$/, "");
+  if (!last || last.includes("?")) return text;
+  const plain = SHORT.reduce((s, [from, to]) => s.replace(from, to), last);
+  const m = plain.match(ASKING);
+  if (m) {
+    const [, subject, verb, rest] = m;
+    const lower = /^i\b/i.test(subject) ? subject : subject[0].toLowerCase() + subject.slice(1);
+    last = verb[0].toUpperCase() + verb.slice(1).toLowerCase() + " " + lower + rest;
+  }
+  return `${before}${last}?`;
+}

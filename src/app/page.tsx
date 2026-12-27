@@ -87,9 +87,9 @@ export default function Home() {
               <h2 className="text-[1.75rem] font-extrabold tracking-[-0.015em]">For the customer</h2>
               <ul className="mt-5 space-y-4 text-[1.0625rem] leading-relaxed">
                 <Point>Record on your phone or upload a clip. Video only, no sound.</Point>
-                <Point>Dates, numbers and &ldquo;not&rdquo; are pointed out, and so is a question that came back as a statement.</Point>
+                <Point>Dates, numbers and &ldquo;not&rdquo; are pointed out, and so is a question that came back as a statement. One tap turns it back into a question.</Point>
                 <Point>Approve the English, edit it, or sign again. Nothing goes until you say so.</Point>
-                <Point>Sign-Speak&apos;s avatar signs the English back, next to your own video, so you can compare.</Point>
+                <Point>Want to compare in ASL? Tap, and Sign-Speak&apos;s avatar signs the English back, slowed down, next to your own video.</Point>
                 <Point>Send text only, or text and video. Your choice, every time.</Point>
                 <Point>Your own page shows the reply in writing, signed by the avatar if you want, and deletes the message when you ask.</Point>
               </ul>
@@ -205,8 +205,12 @@ function Phone() {
         <p className="mt-1 px-1 text-[1.25rem] leading-[1.35] font-bold text-pretty">
           I&apos;m allergic to penicillin. This medicine is safe for me.
         </p>
-        <p className="mt-3 inline-flex items-center gap-2 rounded-full border-2 border-amber px-3 py-0.5 text-[0.95rem] font-bold">
-          <span className="text-[1.1rem] leading-none text-amber" aria-hidden="true">?</span> Not a question
+        <p className="mt-3 flex items-center gap-3 rounded-xl border-2 border-amber px-3 py-1.5 text-[0.95rem] leading-snug font-bold">
+          <span className="text-[1.4rem] leading-none text-amber" aria-hidden="true">?</span>
+          <span>
+            Was it a question?
+            <span className="block text-[0.85rem] font-normal text-paper-dim">Is this medicine safe for me?</span>
+          </span>
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2 text-[0.85rem] font-bold">
           <span className="flex min-h-10 items-center justify-center gap-1.5 rounded-full border-2 border-paper/85">

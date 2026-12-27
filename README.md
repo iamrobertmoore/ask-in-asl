@@ -22,7 +22,8 @@ This was one run on avatar signing, so it doesn't say how IRIS does with a perso
 
 So before anything is sent, the customer:
 
-- sees the English under their own video, with Sign-Speak's avatar signing that English back beside it
+- sees the English under their own video, and can have Sign-Speak's avatar sign that English back, slowed down
+- can turn a statement back into a question with one tap, with no English to type
 - is pointed at the dates, numbers and negatives in it, and told when none of it is a question
 - approves it, edits it or signs again. The shop sees which words were corrected.
 
