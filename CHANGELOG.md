@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The demo pharmacy's sample clip and the landing page example are signed by a person, an ASL interpreter.
 - A demo pharmacy at `/pharmacy`, with a question about a penicillin allergy as its sample clip. Buttons made for a clinic or pharmacy offer the same sample. The demo shop is still at `/shop`.
 - The landing page shows what was signed before what came back.
 - A demo at the top of the README, recorded from the live site.

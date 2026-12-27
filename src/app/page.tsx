@@ -191,15 +191,15 @@ function Phone() {
           </span>
         </div>
         <video
-          src="/demo/sample-medicine.mp4"
-          poster="/demo/sample-medicine.jpg"
+          src="/demo/sample-medicine-signer.mp4"
+          poster="/demo/sample-medicine-signer.jpg"
           autoPlay
           muted
           loop
           playsInline
           preload="metadata"
           aria-label="A signer asking the question in ASL"
-          className="block aspect-[4/3] w-full rounded-[1.25rem] bg-paper object-cover"
+          className="block aspect-[3/4] max-h-[16rem] w-full rounded-[1.25rem] bg-room-deep object-contain"
         />
         <p className="mt-4 px-1 text-[0.85rem] text-paper-dim">Is this what you signed?</p>
         <p className="mt-1 px-1 text-[1.25rem] leading-[1.35] font-bold text-pretty">
@@ -221,7 +221,7 @@ function Phone() {
         </span>
       </div>
       <figcaption className="mt-3 text-center text-[1rem] leading-snug text-paper">
-        What was signed: &ldquo;I am allergic to penicillin. Is this medicine safe for me?&rdquo; The signer catches it here.
+        What was signed: &ldquo;I am allergic to penicillin. Is this medicine safe for me?&rdquo; The signer catches it here. Clip signed by an ASL interpreter.
       </figcaption>
     </figure>
   );

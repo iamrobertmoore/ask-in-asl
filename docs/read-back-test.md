@@ -54,7 +54,9 @@ This is one run of each, on avatar signing. A change may come from the avatar's 
 
 One of the five came back as a question. The last file is the sample clip in the app's demo shop. I picked it because it shows why the check is there. I ran it 18 times that day: the wording changed a little between runs ("so this blanket is safe", "This blanket is safe", "so I need to make sure this blanket is safe"), and it was a statement every time.
 
-The demo pharmacy's sample is the penicillin question from the table above, as an 87 KB copy. I ran that copy 10 times the same day and got "I'm allergic to penicillin. This medicine is safe for me." all 10 times, at 98%.
+I ran the avatar's penicillin question from the table above 10 more times the same day, as an 87 KB copy, and got "I'm allergic to penicillin. This medicine is safe for me." all 10 times, at 98%.
+
+The demo pharmacy's sample is the same question signed by a person, an ASL interpreter, on a phone. I ran that clip 10 times on 27 December 2026 with the app's pharmacy hint. All 10 came back as a statement: "I'm allergic to penicillin." followed by "This medicine is safe for me." or "This medication is safe for me.", at 97%. It's one clip from one signer, so it shows the mistake can happen with a person, not how often.
 
 ## What the app does with this
 

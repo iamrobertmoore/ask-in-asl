@@ -32,7 +32,7 @@ There's no login. Every visitor gets a private inbox, so you only see what you s
 
 | Do this | What happens |
 | - | - |
-| Open [the demo pharmacy](https://ask-in-asl.vercel.app/pharmacy), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip** | The clip is translated live, in about 20 seconds. The sample asks if a medicine is safe for someone allergic to penicillin. I picked it from the test because it goes wrong: in 10 runs on 24 December it came back every time as "This medicine is safe for me." |
+| Open [the demo pharmacy](https://ask-in-asl.vercel.app/pharmacy), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip** | The clip is translated live, in about 20 seconds. The sample asks if a medicine is safe for someone allergic to penicillin. An ASL interpreter signs it, and I picked it because it goes wrong: in 10 runs on 27 December it came back every time as a statement, "This medicine is safe for me" or "This medication is safe for me." |
 | Fix it, choose text only or text and video, then send | The pharmacy gets the English you approved, with your corrections marked. It gets your video only if you chose to share it. |
 | Open [the inbox](https://ask-in-asl.vercel.app/inbox) in the same browser and reply as the pharmacy | Your reply appears on the customer's own page, in writing and signed by the avatar. |
 

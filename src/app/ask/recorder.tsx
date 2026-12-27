@@ -36,11 +36,12 @@ import { look } from "@/lib/look";
 /** Same limit the server enforces in lib/messages (which the browser cannot import). */
 const MAX_CLIP_SECONDS = 90;
 
-/** For visitors who can't record: a clip of Sign-Speak's own avatar, translated live like any other. */
+/** For visitors who can't record. The medicine question is signed by an ASL interpreter, the blanket one by Sign-Speak's
+ * avatar. Both are translated live like any other clip. */
 const SAMPLES = {
-  medicine: { src: "/demo/sample-medicine.mp4", says: "I am allergic to penicillin. Is this medicine safe for me?" },
+  medicine: { src: "/demo/sample-medicine-signer.mp4", says: "I am allergic to penicillin. Is this medicine safe for me?" },
   blanket: { src: "/demo/sample-blanket.mp4", says: "I am allergic to wool. Is this blanket safe for my baby?" },
-} as const; // `says` is the exact text the avatar was given
+} as const; // `says` is the exact English the signer was given
 
 /** The demo places, and the page each one's recorder closes back to. */
 const DEMO_PAGES: Record<string, string> = { demo: "/shop", pharmacy: "/pharmacy" };
