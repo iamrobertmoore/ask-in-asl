@@ -1,4 +1,4 @@
-!["Is this medicine safe for me?", signed in ASL, comes back in English as "This medicine is safe for me." The customer fixes it on their phone, sends it, and it arrives in the pharmacy's inbox.](docs/demo.gif)
+!["Is this medicine safe for me?", signed in ASL, comes back in English as "This medication is safe for me." The customer fixes it on their phone, sends it, and it arrives in the pharmacy's inbox.](docs/demo.gif)
 
 # Ask in ASL
 
