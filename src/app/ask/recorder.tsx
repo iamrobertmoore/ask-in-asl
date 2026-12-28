@@ -286,8 +286,8 @@ function Guide() {
   return (
     <figure className="overflow-hidden rounded-[1.5rem] bg-wall-lit pb-4 shadow-clip">
       <video
-        src="/demo/guide.mp4"
-        poster="/demo/guide.jpg"
+        src="/demo/guide-signer.mp4"
+        poster="/demo/guide-signer.jpg"
         autoPlay
         muted
         loop
@@ -295,13 +295,13 @@ function Guide() {
         controls
         controlsList="nofullscreen nodownload noremoteplayback"
         disablePictureInPicture
-        className="aspect-[4/3] max-h-[30dvh] w-full bg-guide object-contain"
+        className="h-[34dvh] w-full bg-room-deep object-contain"
         aria-label="How it works, in ASL"
       />
-      <ol className="mt-4 grid grid-cols-3 gap-2 px-5" aria-label="How it works">
+      <ol className="mt-4 flex justify-between gap-2 px-4 sm:px-8" aria-label="How it works">
         {steps.map((s, i) => (
-          <li key={s.word} className="flex items-center justify-center gap-2">
-            <span className="grid size-10 place-items-center rounded-full bg-room text-amber">{s.icon}</span>
+          <li key={s.word} className="flex items-center gap-1.5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-room text-amber">{s.icon}</span>
             <span className="text-[1.125rem] font-extrabold">
               <span className="sr-only">Step {i + 1}: </span>
               {s.word}
@@ -309,7 +309,7 @@ function Guide() {
           </li>
         ))}
       </ol>
-      <figcaption className="mt-3 text-center text-[0.9rem] text-paper-dim">Signed by Sign-Speak&apos;s avatar.</figcaption>
+      <figcaption className="mt-3 text-center text-[0.9rem] text-paper-dim">Signed by an ASL interpreter.</figcaption>
     </figure>
   );
 }

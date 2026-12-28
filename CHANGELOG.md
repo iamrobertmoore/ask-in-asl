@@ -3,6 +3,7 @@
 ## Unreleased
 - When a question comes back as a statement, one tap turns it back into a question. The signer sees the new English before using it, and can undo it.
 - The avatar signs the English back when the customer asks for it, instead of starting by itself. It plays slowed down, with a button for full speed. The same goes for signed replies.
+- The signed instructions are now signed by a person too, instead of the avatar.
 - The demo pharmacy's sample clip and the landing page example are signed by a person, an ASL interpreter.
 - A demo pharmacy at `/pharmacy`, with a question about a penicillin allergy as its sample clip. Buttons made for a clinic or pharmacy offer the same sample. The demo shop is still at `/shop`.
 - The landing page shows what was signed before what came back.
