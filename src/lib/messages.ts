@@ -1,4 +1,4 @@
-// The product's records: a draft (a clip and its translation) and a message (what the signer approved).
+// The product's records: a draft (a clip and its translation) and a message (what the signer sent).
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import type { Store } from "./store";
@@ -30,6 +30,8 @@ export interface Message {
   machineEnglish: string;
   english: string;
   edited: boolean;
+  /** False when the signer said they weren't sure the English is right. Missing on messages from before that choice. */
+  checked?: boolean;
   clipPath: string | null;
   /** No email is asked for or kept when this deployment cannot send any. */
   customer: { name: string | null; email: string | null };
@@ -56,6 +58,8 @@ export const SendInput = z.object({
   draftId: z.string().min(4).max(64),
   english: z.string().trim().min(1, "The message is empty.").max(2000, "Please keep the message under 2,000 characters."),
   shareClip: z.boolean(),
+  /** False sends the English without the signer vouching for it. The shop is told. */
+  checked: z.boolean().optional(),
   customerEmail: z.string().trim().email("Please check the email address.").optional().nullable(),
   customerName: z.string().trim().max(80).optional().nullable(),
 });
@@ -97,6 +101,7 @@ export async function createMessage(
     machineEnglish: draft.machineEnglish,
     english: input.english,
     edited: !sameEnglish(draft.machineEnglish, input.english),
+    checked: input.checked !== false,
     clipPath: input.shareClip ? draft.clipPath : null,
     customer: { name: input.customerName || null, email: input.customerEmail || null },
     deleteTokenHash: hashToken(deleteToken),

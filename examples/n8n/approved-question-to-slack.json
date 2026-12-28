@@ -62,7 +62,7 @@
       "parameters": {
         "select": "channel",
         "channelId": { "__rl": true, "value": "#customer-questions", "mode": "name" },
-        "text": "={{ ':raised_hand: Signed question from ' + ($json.body.customer.name || $json.body.customer.email || 'a customer') + ':\\n>' + $json.body.english + ($json.body.edited ? '\\n_The signer corrected the machine English before sending._' : '') + ($json.body.clip_url ? '\\nTheir video: ' + $json.body.clip_url : '') + '\\nReply to ' + $json.body.customer.email }}",
+        "text": "={{ ':raised_hand: Signed question from ' + ($json.body.customer.name || $json.body.customer.email || 'a customer') + ':\\n>' + $json.body.english + ($json.body.checked === false ? '\\n:warning: *The customer is not sure this English is right. Ask them before you act on it.*' : '') + ($json.body.edited ? '\\n_The signer corrected the machine English before sending._' : '') + ($json.body.clip_url ? '\\nTheir video: ' + $json.body.clip_url : '') + '\\nReply to ' + $json.body.customer.email }}",
         "otherOptions": {}
       },
       "id": "c3000000-0000-4000-8000-000000000004",

@@ -73,6 +73,7 @@ export async function sendMessage(input: {
   draftId: string;
   english: string;
   shareClip: boolean;
+  checked: boolean;
   customerEmail: string | null;
   customerName: string | null;
 }): Promise<SentMessage> {

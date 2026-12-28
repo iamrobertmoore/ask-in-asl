@@ -17,11 +17,11 @@ export default function Home() {
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-6 pb-20 md:grid-cols-[1.1fr_0.9fr] md:px-8 md:pt-14">
           <div>
             <h1 className="max-w-[14ch] text-[clamp(2.5rem,6.4vw,4.5rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance">
-              Sign your question. Check the English. Send.
+              Sign your question. <br />Get an answer.
             </h1>
             <p className="mt-6 max-w-[42ch] text-[1.1875rem] leading-relaxed text-paper-dim">
-              Contact forms ask for written English. This button lets a Deaf customer ask in ASL, check the English before
-              it goes, and get the answer in writing or in ASL.
+              Contact forms ask for written English. This button lets a Deaf customer ask in ASL and get the answer in
+              writing or in ASL.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <ButtonLink id="try" href="/shop" className="min-h-16 px-8 text-[1.1875rem]">
@@ -78,6 +78,7 @@ export default function Home() {
                 <Point>Record on your phone or upload a clip. Video only, no sound.</Point>
                 <Point>Dates, numbers and &ldquo;not&rdquo; are pointed out, and so is a question that came back as a statement. One tap turns it back into a question.</Point>
                 <Point>Approve the English, edit it, or sign again. Nothing goes until you say so.</Point>
+                <Point>Not sure the English is right? Send it anyway. The shop is told to ask you before they act on it.</Point>
                 <Point>Want to compare in ASL? Tap, and Sign-Speak&apos;s avatar signs the English back, slowed down, next to your own video.</Point>
                 <Point>Send text only, or text and video. Your choice, every time.</Point>
                 <Point>Your own page shows the reply in writing, signed by the avatar if you want, and deletes the message when you ask.</Point>
@@ -88,7 +89,7 @@ export default function Home() {
               <ul className="mt-5 space-y-4 text-[1.0625rem] leading-relaxed">
                 <Point>Paste one line into your page. Questions arrive in English, in your own inbox.</Point>
                 <Point>Reply in writing. The customer reads it, or watches it in ASL.</Point>
-                <Point>Each message says whether the signer corrected the translation.</Point>
+                <Point>Each message says whether the customer checked the English, corrected it or wasn&apos;t sure.</Point>
                 <Point>It isn&apos;t only for shops: clinics, landlords and schools can use the same button.</Point>
               </ul>
               <ButtonLink href="/add" variant="ghost" className="mt-7">
@@ -198,12 +199,15 @@ function Phone() {
             <IconAgain size={16} /> Sign again
           </span>
         </div>
-        <span className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full bg-amber text-[1rem] font-extrabold text-room">
-          Looks right <IconSend size={18} />
-        </span>
+        <div className="mt-2 grid grid-cols-2 gap-2 text-[1rem]">
+          <span className="flex min-h-12 items-center justify-center rounded-full border-2 border-paper/85 font-bold">I&apos;m not sure</span>
+          <span className="flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-amber font-extrabold text-room">
+            Looks right <IconSend size={18} />
+          </span>
+        </div>
       </div>
       <figcaption className="mt-3 text-center text-[1rem] leading-snug text-paper">
-        The signer can change any word before sending. Clip signed by an ASL interpreter.
+        Change any word, or say you&apos;re not sure. Clip signed by an ASL interpreter.
       </figcaption>
     </figure>
   );

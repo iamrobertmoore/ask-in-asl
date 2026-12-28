@@ -2,11 +2,11 @@
 
 # Ask in ASL
 
-**A button for any contact page. Sign your question in ASL, check the English, send it, and get the answer in writing or in ASL.**
+**A button for any contact page. Sign your question in ASL, and get the answer in writing or in ASL.**
 
 [Try it on your phone](https://ask-in-asl.vercel.app) | [Make a button for your site](https://ask-in-asl.vercel.app/add) | [The read-back test](docs/read-back-test.md)
 
-Contact forms ask for written English. In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% preferred some form of signing and 18% preferred English. Ask in ASL sits next to the form: a Deaf customer signs to their phone, Sign-Speak turns it into English, and nothing goes to the shop until the customer has checked it.
+Contact forms ask for written English. In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% preferred some form of signing and 18% preferred English. Ask in ASL sits next to the form: a Deaf customer signs to their phone, Sign-Speak turns it into English, and nothing goes to the shop until the customer says so. If they can't tell whether the English is right, they can say that too, and the shop is told.
 
 ## Try both sides
 
@@ -15,7 +15,7 @@ There's no login. Every visitor gets a private inbox, so you only see what you s
 | Do this | What happens |
 | - | - |
 | Open [the demo shop](https://ask-in-asl.vercel.app/shop), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip** | The clip is translated live, usually in about 30 seconds. In the sample, an ASL interpreter asks if the address on an order can still be changed. |
-| Check the English, choose text only or text and video, then send | The shop gets the English you approved, with your corrections marked. It gets your video only if you chose to share it. |
+| Tap **Looks right** or **I'm not sure**, choose text only or text and video, then send | The shop gets the English with your corrections marked, or with a warning that you weren't sure of it. It gets your video only if you chose to share it. |
 | Open [the inbox](https://ask-in-asl.vercel.app/inbox) in the same browser and reply as the shop | Your reply appears on the customer's own page, in writing and signed by the avatar. |
 
 There's a [demo pharmacy](https://ask-in-asl.vercel.app/pharmacy) too. Its sample asks if a medicine is safe with a penicillin allergy, and it usually comes back as a statement, so it shows the one-tap fix.
@@ -29,6 +29,16 @@ Before anything is sent, the customer:
 - is pointed at the dates, numbers and negatives in it
 - can turn a statement back into a question with one tap, with no English to type
 - can have Sign-Speak's avatar sign the English back, slowed down
+
+### When the customer can't check the English
+
+Someone who signs because written English isn't their first language can't always tell if the English is right. So **I'm not sure** sits beside **Looks right**, at the same size:
+
+- the message goes without the customer vouching for it, with their video if they choose to share it
+- the shop sees that the customer isn't sure, and is told to ask before acting on it or to show the video to an ASL interpreter
+- one tap writes the question back. The customer reads it or watches it in ASL, and can sign an answer
+
+It doesn't make the translation right. It stops a doubtful one from being treated as certain.
 
 ## Put it on a site
 
@@ -68,9 +78,10 @@ To find out where a check helps most, I had the avatar sign 24 everyday messages
 
 ## Put questions where the shop already works
 
-Set `DEMO_SHOP_WEBHOOK_URL` (https only) and `DEMO_SHOP_WEBHOOK_SECRET`, and every approved message is also posted there. The body carries:
+Set `DEMO_SHOP_WEBHOOK_URL` (https only) and `DEMO_SHOP_WEBHOOK_SECRET`, and every message is also posted there. The body carries:
 
-- `english`, the text the customer approved, and `machine_english`, the text it started from
+- `type`, which is `message.approved`, or `message.unchecked` when the customer wasn't sure of the English. `checked` says the same as true or false
+- `english`, the text the customer sent, and `machine_english`, the text it started from
 - `edited`, whether the customer changed it
 - the customer's name and email, if they gave them
 - the video link, if they chose to share it

@@ -12,10 +12,10 @@ web
 - **Evaluators:** hackathon judges, trying the live demo on their own phones, playing both the customer and the shop.
 
 ## Product Purpose
-Ask in ASL lets a customer sign a question to a shop, check the English, and get an answer. Success: the customer sends a question in their own language, is sure the English says what they meant, and gets a reply they can read or watch.
+Ask in ASL lets a customer sign a question to a shop and get an answer. Success: the customer sends a question in their own language, the shop knows how far to trust the English, and the customer gets a reply they can read or watch.
 
 ## Positioning
-The signer sees the English before anything is sent and approves it, fixes it or records again. Translation errors become something the signer controls, not something that happens to them. Sending the video is the signer's choice too. It is a message, not a live conversation, and it says so.
+The signer sees the English before anything is sent and approves it, fixes it, records again, or says they aren't sure. Translation errors become something the signer controls, not something that happens to them. Sending the video is the signer's choice too. It is a message, not a live conversation, and it says so.
 
 ## Operating Context
 - Customer side: a phone, front camera, one hand may hold the phone while signing; short clips of 10 to 30 seconds; instructions on the customer side are signed video, not an English form.
@@ -39,7 +39,7 @@ The signer sees the English before anything is sent and approves it, fixes it or
 - No customer testimonials, Deaf co-designer feedback or user numbers exist yet. Do not invent them. Footage of real signers will come only from a paid, consenting Deaf ASL signer.
 
 ## Product Principles
-1. The signer is in control: nothing is sent until they approve the English.
+1. The signer is in control: nothing is sent until they say so, and they are never asked to vouch for English they can't check.
 2. A choice, never a rescue.
 3. Honest about the machine: show what it produced, mark what the signer changed, never present it as live conversation.
 4. Privacy is stated, not implied: what is kept, for how long, by whom, and how to delete it.

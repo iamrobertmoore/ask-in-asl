@@ -54,14 +54,15 @@ function Word({ piece, tone, last }: { piece: Piece; tone: "room" | "desk"; last
   );
 }
 
-/** One line for the shop and the signer: did the signer change the machine's English? */
-export function EditNote({ edited, tone = "room" }: { edited: boolean; tone?: "room" | "desk" }) {
+/** One line for the shop and the signer: did the signer check the machine's English, and did they change it? */
+export function EditNote({ edited, checked, tone = "room" }: { edited: boolean; checked: boolean; tone?: "room" | "desk" }) {
   const quiet = tone === "room" ? "text-paper-dim" : "text-ink-soft";
+  if (!checked && !edited) return <p className={`text-[0.95rem] ${quiet}`}>Not checked by the signer.</p>;
   if (!edited) return <p className={`text-[0.95rem] ${quiet}`}>Approved by the signer as translated.</p>;
   return (
     <p className={`flex items-center gap-2 text-[0.95rem] ${quiet}`}>
       <span className="inline-block h-[3px] w-5 rounded-full bg-amber" aria-hidden="true" />
-      Corrected by the signer before sending.
+      {checked ? "Corrected by the signer before sending." : "Changed by the signer, who still wasn't sure."}
     </p>
   );
 }

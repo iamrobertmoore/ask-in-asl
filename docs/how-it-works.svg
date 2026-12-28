@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 572" role="img" aria-labelledby="t d" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
 <title id="t">How Ask in ASL works</title>
-<desc id="d">A Deaf customer signs a question. Sign-Speak turns it into English. The customer checks that English, and can have it signed back, before it goes to the shop. The shop replies in writing, and the customer reads the reply or watches it in ASL.</desc>
+<desc id="d">A Deaf customer signs a question. Sign-Speak turns it into English. The customer checks that English, can have it signed back, or says they aren't sure, before it goes to the shop. The shop replies in writing, and the customer reads the reply or watches it in ASL.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f3efe6"/></marker></defs>
 <rect width="1200" height="572" rx="24" fill="#16404a"/>
 <rect x="16" y="24" width="1168" height="124" rx="20" fill="#1f5560"/>
@@ -38,7 +38,7 @@
 <rect x="690" y="412" width="200" height="84" rx="16" fill="#f3efe6"/>
 <text x="790.0" y="449" font-size="18" font-weight="700" fill="#16404a" text-anchor="middle">Reads and replies</text>
 <text x="790.0" y="473" font-size="14" fill="#3f6168" text-anchor="middle">in writing</text>
-<rect x="590.0" y="342" width="290" height="28" rx="14" fill="#f3efe6"/><text x="735" y="361" font-size="14" fill="#16404a" text-anchor="middle">approved English, video if they choose</text>
+<rect x="590.0" y="342" width="290" height="28" rx="14" fill="#f3efe6"/><text x="735" y="361" font-size="14" fill="#16404a" text-anchor="middle">English, checked or not, video by choice</text>
 <rect x="893.0" y="342" width="104" height="28" rx="14" fill="#f3efe6"/><text x="945" y="361" font-size="14" fill="#16404a" text-anchor="middle">written reply</text>
 <path d="M36 546 H76" stroke="#f3efe6" stroke-width="2.5" stroke-dasharray="6 5"/><text x="88" y="551" font-size="14" fill="#c9dcd8">Only when the customer asks to see their English signed back</text>
 </svg>

@@ -57,10 +57,15 @@ describe("mail", () => {
     expect(sent.reply_to).toBe("cust@example.com");
   });
   it("tells the shop whether the signer corrected the English and escapes HTML", () => {
-    const e = shopEmail({ shopName: "Demo Shop", english: "<b>Hi</b>", edited: true, customerName: null, clipUrl: null, replyUrl: "https://x/r" });
+    const e = shopEmail({ shopName: "Demo Shop", english: "<b>Hi</b>", edited: true, checked: true, customerName: null, clipUrl: null, replyUrl: "https://x/r" });
     expect(e.text).toContain("corrected it");
     expect(e.html).toContain("&lt;b&gt;Hi&lt;/b&gt;");
     expect(e.text).toContain("text only");
+  });
+  it("tells the shop to confirm when the signer wasn't sure of the English", () => {
+    const e = shopEmail({ shopName: "Demo Shop", english: "Hi", edited: false, checked: false, customerName: null, clipUrl: null, replyUrl: "https://x/r" });
+    expect(e.text).toContain("weren't sure the English");
+    expect(e.text).toContain("ask if it's right");
   });
   it("gives the customer the reply and their delete link", () => {
     const e = customerEmail({ shopName: "Demo Shop", question: "Q", reply: "A", messageUrl: "https://x/m/1#t" });

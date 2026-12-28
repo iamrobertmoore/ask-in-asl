@@ -1,6 +1,6 @@
 ---
 name: Ask in ASL
-description: Sign your question to a shop in ASL, check the English, and get an answer.
+description: Sign your question to a shop in ASL, and get an answer in writing or in ASL.
 colors:
   room: "#16404a"
   room-deep: "#0f2f37"
@@ -157,7 +157,7 @@ A calm teal room lit by warm paper, with a single amber that means "act here" or
 
 ### Neutral (the desk)
 - **Desk** (#f3efe6) ground, **Sheet** (#fbf9f4) for message cards and inputs, **Rule** (#ddd5c6) for list dividers and desk input borders.
-- **Ink** (#16404a) text and the desk primary button, **Soft Ink** (#3f6168) secondary text, **Struck** (#6b6152) struck words and placeholders, **Alert** (#a3341f) errors.
+- **Ink** (#16404a) text and the desk primary button, **Soft Ink** (#3f6168) secondary text, **Struck** (#6b6152) struck words and placeholders, **Alert** (#a3341f) errors, and the mark on English the customer wasn't sure of.
 
 ### Named Rules
 **The One Amber Rule.** Amber marks the single action to take or a word the signer changed. If two amber buttons share a view, one of them is wrong.
@@ -223,7 +223,7 @@ Wordmark (amber hands mark at 26px, "Ask in ASL" at 800) on the left, the shop's
 One drawn set on a 24px grid with 2px round strokes, fills only where a shape needs weight.
 
 ### Signature: the Caption under the hands
-The English set at caption size directly under the clip. Words the signer added are amber (ink on the desk) with a 3px amber underline; the machine's replaced words stay readable, struck, regular weight, in quiet paper (struck on the desk). Screen readers hear "changed to" and "machine read". A one-line note follows: "Corrected by the signer before sending" with the amber bar, or "Approved by the signer as translated". The same marks appear on the signer's page and in the shop's inbox.
+The English set at caption size directly under the clip. Words the signer added are amber (ink on the desk) with a 3px amber underline; the machine's replaced words stay readable, struck, regular weight, in quiet paper (struck on the desk). Screen readers hear "changed to" and "machine read". A one-line note follows: "Corrected by the signer before sending" with the amber bar, or "Approved by the signer as translated", or "Not checked by the signer". The same marks appear on the signer's page and in the shop's inbox.
 
 ### Motion
 **The Settle.** New content (the English arriving, the sent screen, a reply) settles up 18px out of a 6px blur over 700ms on cubic-bezier(0.16, 1, 0.3, 1), once. Under reduced motion all animation and transitions collapse to 1ms.

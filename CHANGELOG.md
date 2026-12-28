@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- "I'm not sure" sits beside "Looks right". A customer who can't tell if the English is right can still send it, with their video if they choose. The shop is told to ask before acting on it, one tap writes that question, and the customer can sign an answer from their message page. Automations get `message.unchecked` instead of `message.approved`.
+- "Watch the English in ASL" is a full button right under the English.
 - The app reads signing with `iris.5.view`, which kept more of a real signer's question than `iris.5.glance` in about the same time.
 - The demo shop's sample clip is signed by a person: an ASL interpreter asks if the address on an order can still be changed. The landing page shows the same question, from signing to answer, and starts the demo at the shop.
 - When a question comes back as a statement, one tap turns it back into a question. The signer sees the new English before using it, and can undo it.

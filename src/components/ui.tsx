@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 import { MarkHands } from "./icons";
 
 const base =
-  "inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full px-6 text-[1.0625rem] font-bold transition-[background-color,color,box-shadow,transform] duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55";
+  "inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full px-6 text-[1.0625rem] font-bold transition-[background-color,color,box-shadow,transform] duration-200 active:scale-[0.98] [&_svg]:shrink-0 disabled:cursor-not-allowed disabled:opacity-55";
 
 const variants = {
   primary:

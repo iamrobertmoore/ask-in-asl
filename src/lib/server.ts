@@ -14,7 +14,7 @@ export interface Shop {
   /** Where messages go by email. Empty for the demo shop, whose inbox is on screen. */
   email: string | null;
   tagline: string;
-  /** Optional: the shop's own automation (an n8n Webhook node) receives each approved message, signed. */
+  /** Optional: the shop's own automation (an n8n Webhook node) receives each message, signed. */
   webhook: { url: string; secret: string } | null;
   kind: Kind;
   /** Told to Sign-Speak with each clip. */

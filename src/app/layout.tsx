@@ -13,7 +13,7 @@ const youngSerif = Young_Serif({ variable: "--font-young-serif", subsets: ["lati
 
 export const metadata: Metadata = {
   title: { default: "Ask in ASL", template: "%s · Ask in ASL" },
-  description: "Sign your question to a shop in ASL, check the English, and get an answer.",
+  description: "Sign your question to a shop in ASL, and get an answer in writing or in ASL.",
 };
 
 export const viewport: Viewport = {

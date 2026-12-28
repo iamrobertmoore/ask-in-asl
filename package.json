@@ -31,6 +31,6 @@
     "vitest": "5.1.2"
   },
   "packageManager": "pnpm@12.21.0",
-  "description": "Sign your question to a shop in ASL, check the English, and get an answer.",
+  "description": "Sign your question to a shop in ASL, and get an answer in writing or in ASL.",
   "license": "MIT"
 }

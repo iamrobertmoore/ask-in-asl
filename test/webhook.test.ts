@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHmac } from "node:crypto";
-import { approvedPayload, deliverWebhook, SIGNATURE_HEADER, TIMESTAMP_HEADER } from "@/lib/webhook";
+import { messagePayload, deliverWebhook, SIGNATURE_HEADER, TIMESTAMP_HEADER } from "@/lib/webhook";
 import type { Message } from "@/lib/messages";
 
 const message: Message = {
@@ -19,7 +19,7 @@ const message: Message = {
 };
 
 describe("approved message webhook", () => {
-  const payload = approvedPayload(message, "Juniper & Thread", { clipUrl: null, replyUrl: "https://x/inbox#msg_1" });
+  const payload = messagePayload(message, "Juniper & Thread", { clipUrl: null, replyUrl: "https://x/inbox#msg_1" });
 
   it("sends the approved English, marks the edit, and leaks no secrets", () => {
     expect(payload.english).toBe("Do you ship to New York?");
@@ -28,6 +28,12 @@ describe("approved message webhook", () => {
     const json = JSON.stringify(payload);
     expect(json).not.toContain("inb_secret");
     expect(json).not.toContain("hash_secret");
+  });
+
+  it("never calls a message approved when the signer wasn't sure", () => {
+    const links = { clipUrl: null, replyUrl: "https://x/inbox#msg_1" };
+    expect(payload).toMatchObject({ type: "message.approved", checked: true });
+    expect(messagePayload({ ...message, checked: false }, "Juniper & Thread", links)).toMatchObject({ type: "message.unchecked", checked: false });
   });
 
   it("signs timestamp and body so the receiver can verify it", async () => {

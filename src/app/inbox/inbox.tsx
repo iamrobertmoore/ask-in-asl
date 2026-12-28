@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Caption, EditNote } from "@/components/caption";
 import { IconArrowLeft, IconInbox, IconSend } from "@/components/icons";
 import { Button, ButtonLink, Wordmark, inputDesk } from "@/components/ui";
+import { wasChecked } from "@/lib/checked";
 import type { PublicMessage } from "@/lib/messages";
 
 const when = (iso: string) =>
@@ -89,7 +90,7 @@ export function Inbox({ shopId }: { shopId?: string }) {
                     <span className="mt-1 line-clamp-2 text-[1rem] text-ink-soft">{m.english}</span>
                     <span className="mt-2 flex flex-wrap gap-2 text-[0.8125rem] font-bold">
                       <Tag>Signed in ASL</Tag>
-                      {m.edited && <Tag amber>Corrected by signer</Tag>}
+                      {!wasChecked(m) ? <Tag warn>English not checked</Tag> : m.edited && <Tag amber>Corrected by signer</Tag>}
                       {m.reply ? <Tag>Replied</Tag> : <Tag strong>Needs reply</Tag>}
                     </span>
                   </button>
@@ -108,8 +109,8 @@ export function Inbox({ shopId }: { shopId?: string }) {
             <div className="mx-auto mt-10 max-w-md text-[1.0625rem] leading-relaxed text-ink-soft">
               <h2 className="text-[1.25rem] font-extrabold text-ink">How a signed question arrives</h2>
               <p className="mt-3">
-                The customer signs, checks the English and sends it. You get the approved English, a note if they
-                corrected the translation, and their video only if they chose to share it.
+                The customer signs, and you get the English. Each message says if they checked it, corrected it or
+                weren&apos;t sure. You get their video only if they chose to share it.
               </p>
               <p className="mt-3">Reply in writing. The customer reads it on their own page, or watches it in ASL.</p>
             </div>
@@ -120,8 +121,11 @@ export function Inbox({ shopId }: { shopId?: string }) {
   );
 }
 
-function Tag({ children, amber, strong }: { children: React.ReactNode; amber?: boolean; strong?: boolean }) {
-  const look = amber ? "bg-amber/25 text-ink" : strong ? "bg-ink text-paper" : "bg-rule/70 text-ink";
+/** The shop's words back to the customer, who gets them in writing and in ASL. */
+const confirmation = (english: string) => `I want to be sure I understood you. Did you mean: “${english}”`;
+
+function Tag({ children, amber, strong, warn }: { children: React.ReactNode; amber?: boolean; strong?: boolean; warn?: boolean }) {
+  const look = warn ? "bg-alert text-paper" : amber ? "bg-amber/25 text-ink" : strong ? "bg-ink text-paper" : "bg-rule/70 text-ink";
   return <span className={`rounded-full px-2.5 py-0.5 ${look}`}>{children}</span>;
 }
 
@@ -176,6 +180,16 @@ function Detail({ m, onBack, onReplied }: { m: PublicMessage; onBack: () => void
         </time>
       </header>
 
+      {!wasChecked(m) && (
+        <div className="mt-4 rounded-[1.25rem] border-2 border-alert px-5 py-4">
+          <h3 className="text-[1.125rem] font-extrabold text-alert">The customer isn&apos;t sure this English is right.</h3>
+          <p className="mt-1 text-[1rem] leading-relaxed">
+            A computer read their signing, so it may be wrong. Before you act on it, ask them if you understood
+            {m.clipPath ? ", or show their video to an ASL interpreter." : "."}
+          </p>
+        </div>
+      )}
+
       <div className="mt-4 rounded-[1.25rem] bg-sheet p-5 shadow-sheet">
         {showMachine ? (
           <Caption machine={m.machineEnglish} english={m.english} tone="desk" size="md" />
@@ -183,7 +197,7 @@ function Detail({ m, onBack, onReplied }: { m: PublicMessage; onBack: () => void
           <p className="text-[1.25rem] leading-[1.45] font-bold text-pretty">{m.english}</p>
         )}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-3">
-          <EditNote edited={m.edited} tone="desk" />
+          <EditNote edited={m.edited} checked={wasChecked(m)} tone="desk" />
           {m.edited && (
             <button
               type="button"
@@ -234,6 +248,11 @@ function Detail({ m, onBack, onReplied }: { m: PublicMessage; onBack: () => void
           </div>
         ) : (
           <form onSubmit={reply} className="mt-3">
+            {!wasChecked(m) && !text && (
+              <Button type="button" variant="deskGhost" className="mb-3" onClick={() => setText(confirmation(m.english))}>
+                Ask if this is right
+              </Button>
+            )}
             <label htmlFor="reply-text" className="sr-only">
               Your reply
             </label>

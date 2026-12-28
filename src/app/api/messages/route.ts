@@ -1,10 +1,11 @@
-// The signer approved the English: create the message and deliver it to the shop.
+// The signer sent it, having checked the English or said they weren't sure: create the message and deliver it to the shop.
 import { setTtl } from "@vercel/blob";
+import { wasChecked } from "@/lib/checked";
 import { mailConfigured, shopEmail, sendMail } from "@/lib/mail";
 import { CLIP_DAYS_IF_SHARED, createMessage, draftPath, messagePath, SendInput, type Draft } from "@/lib/messages";
 import { forgetGeneration, jsonError, shop, signLink, siteUrl, visitorId } from "@/lib/server";
 import { store } from "@/lib/store";
-import { approvedPayload, deliverWebhook } from "@/lib/webhook";
+import { messagePayload, deliverWebhook } from "@/lib/webhook";
 
 export async function POST(request: Request) {
   const inbox = await visitorId(false);
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
   const clipUrl = message.clipPath ? `${base}/api/messages/${message.id}/clip?k=${signLink(message.id)}` : null;
   const replyUrl = `${base}/inbox${theShop.inboxId ? `/${theShop.id}` : ""}#${message.id}`;
   if (theShop.webhook) {
-    const r = await deliverWebhook(theShop.webhook.url, theShop.webhook.secret, approvedPayload(message, theShop.name, { clipUrl, replyUrl }));
+    const r = await deliverWebhook(theShop.webhook.url, theShop.webhook.secret, messagePayload(message, theShop.name, { clipUrl, replyUrl }));
     message.delivery.toAutomation = r.delivered ? "sent" : "failed";
     await s.putJSON(messagePath(message.id), message);
   }
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
       shopName: theShop.name,
       english: message.english,
       edited: message.edited,
+      checked: wasChecked(message),
       customerName: message.customer.name,
       clipUrl,
       replyUrl,

@@ -1,4 +1,4 @@
-// Word-level difference between the machine's English and what the signer approved.
+// Word-level difference between the machine's English and what the signer sent.
 // Shared by the signer's review, their message page and the shop's inbox, so everyone sees the same marks.
 
 export type Piece = { kind: "same" | "added" | "removed"; text: string };

@@ -42,14 +42,17 @@ export function shopEmail(o: {
   shopName: string;
   english: string;
   edited: boolean;
+  checked: boolean;
   customerName: string | null;
   clipUrl: string | null;
   replyUrl: string;
 }): Pick<Mail, "subject" | "text" | "html"> {
   const who = o.customerName ?? "A customer";
-  const how = o.edited
-    ? "They signed it in ASL, checked the English translation and corrected it before sending."
-    : "They signed it in ASL and checked the English translation before sending.";
+  const how = !o.checked
+    ? "They signed it in ASL and weren't sure the English translation is right. Before you act on it, reply with what you understood and ask if it's right."
+    : o.edited
+      ? "They signed it in ASL, checked the English translation and corrected it before sending."
+      : "They signed it in ASL and checked the English translation before sending.";
   const clip = o.clipUrl ? `They also shared their video: ${o.clipUrl}` : "They chose to send the text only.";
   const text = `${who} sent ${o.shopName} a question in ASL.\n\n"${o.english}"\n\n${how}\n${clip}\n\nReply to this email to answer them, or use ${o.replyUrl}`;
   const html = `<p>${esc(who)} sent ${esc(o.shopName)} a question in ASL.</p>

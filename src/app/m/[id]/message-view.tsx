@@ -7,7 +7,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Caption, EditNote } from "@/components/caption";
 import { IconTrash, MarkHands } from "@/components/icons";
 import { SignedFrame, useSigned } from "@/components/signed-video";
-import { Button, TopBar } from "@/components/ui";
+import { Button, ButtonLink, TopBar } from "@/components/ui";
+import { wasChecked } from "@/lib/checked";
 import type { PublicMessage } from "@/lib/messages";
 
 type State =
@@ -141,9 +142,12 @@ export function MessageView() {
             <div className="mt-2 rounded-[1.25rem] bg-wall px-4 py-4">
               <Caption machine={state.m.machineEnglish} english={state.m.english} size="md" />
               <div className="mt-3">
-                <EditNote edited={state.m.edited} />
+                <EditNote edited={state.m.edited} checked={wasChecked(state.m)} />
               </div>
             </div>
+            {!wasChecked(state.m) && (
+              <p className="mt-3 text-[1rem]">You weren&apos;t sure of the English. {state.m.shopName} was told to ask you before they act on it.</p>
+            )}
             <p className="mt-3 text-[0.95rem] text-paper-dim">
               {state.m.clipPath ? "Your video went with it. Their link to it lasts 30 days." : "Text only. Your video was not sent."}
             </p>
@@ -166,6 +170,9 @@ export function MessageView() {
                   {state.m.reply.text}
                 </p>
                 {state.m.reply.signed && <SignedReply id={id} token={token ?? ""} />}
+                <ButtonLink href={`/ask?shop=${state.m.shopId}`} variant="ghost" className="mt-5 w-full">
+                  <MarkHands size={22} /> Sign an answer
+                </ButtonLink>
               </>
             ) : (
               <p className="mt-2 rounded-[1.25rem] border-2 border-dashed border-wall-lit px-4 py-4 text-[1.0625rem] text-paper-dim">

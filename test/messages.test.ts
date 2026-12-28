@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { memoryStore } from "@/lib/store";
+import { wasChecked } from "@/lib/checked";
 import {
   addReply, createMessage, deleteMessage, draftPath, listInbox, messagePath, sameEnglish, SendInput, toPublic, type Draft,
 } from "@/lib/messages";
@@ -86,6 +87,21 @@ describe("messages", () => {
     const input = SendInput.parse({ draftId: "drf_1", english: "Hi", shareClip: false, customerEmail: null });
     const { message } = await createMessage(s, draft(), input);
     expect(message.customer).toEqual({ name: null, email: null });
+  });
+
+  it("records when the signer wasn't sure of the English, and passes that to the shop", async () => {
+    const s = await setup();
+    const input = SendInput.parse({ draftId: "drf_1", english: "Hi, do you live in New York?", shareClip: true, checked: false, customerEmail: null });
+    const { message } = await createMessage(s, draft(), input);
+    expect(message.checked).toBe(false);
+    expect((await listInbox(s, "inb_1"))[0].checked).toBe(false);
+  });
+
+  it("treats a message as checked unless the signer said otherwise", async () => {
+    const s = await setup();
+    const { message } = await createMessage(s, draft(), SendInput.parse({ draftId: "drf_1", english: "Hi", shareClip: false }));
+    expect(wasChecked(message)).toBe(true);
+    expect(wasChecked({})).toBe(true);
   });
 
   it("validates the send form in plain words", () => {

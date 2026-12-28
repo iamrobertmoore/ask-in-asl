@@ -53,7 +53,8 @@ type Step =
   | { name: "camera" }
   | { name: "working"; phase: "uploading" | "reading" }
   | { name: "review" }
-  | { name: "details" }
+  /** `checked` is false when the signer said they weren't sure of the English. */
+  | { name: "details"; checked: boolean }
   | { name: "sent"; sent: SentMessage; english: string };
 
 export function Recorder({
@@ -182,11 +183,12 @@ export function Recorder({
           onChange={setEnglish}
           shopName={shopName}
           onAgain={restart}
-          onNext={() => setStep({ name: "details" })}
+          onNext={(checked) => setStep({ name: "details", checked })}
         />
       )}
       {step.name === "details" && draftId && (
         <Details
+          checked={step.checked}
           shopName={shopName}
           machine={machine}
           english={english}
@@ -269,7 +271,7 @@ function Intro({
               To read your signing, the video goes to Sign-Speak. Their terms let them keep videos they receive and use
               them to improve their models.
             </li>
-            <li>Nothing goes to {shopName} until you approve the English. You choose whether the video goes too.</li>
+            <li>Nothing goes to {shopName} until you tap send. You choose whether the video goes too.</li>
             <li>If you do not send, the video is deleted from Ask in ASL within a day.</li>
           </ul>
         </details>
@@ -538,7 +540,8 @@ function Review({
   english: string;
   onChange: (s: string) => void;
   onAgain: () => void;
-  onNext: () => void;
+  /** True for "Looks right", false for "I'm not sure". */
+  onNext: (checked: boolean) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -620,6 +623,41 @@ function Review({
         ) : (
           <Caption machine={machine} english={english} className="mt-2" />
         )}
+        {!editing && machine && (
+          <div className="mt-4">
+            {!signing || stale ? (
+              <button
+                type="button"
+                onClick={requestSigning}
+                disabled={asking || empty}
+                className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-wall px-4 py-2 text-left hover:bg-wall-lit disabled:opacity-55"
+              >
+                <MarkHands size={28} />
+                <span>
+                  <span className="block text-[1.0625rem] font-bold">
+                    {asking ? "Asking the avatar…" : stale ? "Sign my new words" : "Watch the English in ASL"}
+                  </span>
+                  <span className="block text-[0.95rem] text-paper-dim">
+                    {stale ? "You changed the words since the avatar signed them." : "Sign-Speak’s avatar signs it back to you."}
+                  </span>
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSigning(false)}
+                className="inline-flex min-h-11 items-center gap-2 text-[1rem] text-paper-dim underline underline-offset-4 hover:text-paper"
+              >
+                Hide the signed version
+              </button>
+            )}
+            {signError && (
+              <p className="mt-2 text-[0.95rem] text-paper-dim" role="alert">
+                {signError}
+              </p>
+            )}
+          </div>
+        )}
         {!editing && machine && <CheckFirst english={english} onChange={onChange} />}
         {sampleSays && machine && (
           <p className="mt-3 text-[0.95rem] text-paper-dim">The signer was asked to sign: “{sampleSays}”</p>
@@ -634,35 +672,6 @@ function Review({
               </button>
             </span>
           </p>
-        )}
-        {!editing && machine && (
-          <div className="mt-4">
-            {!signing || stale ? (
-              <button
-                type="button"
-                onClick={requestSigning}
-                disabled={asking || empty}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full text-[1.0625rem] font-bold text-paper underline decoration-paper/50 underline-offset-4 hover:decoration-paper disabled:opacity-55"
-              >
-                <MarkHands size={22} />
-                {asking ? "Asking the avatar…" : stale ? "Sign my new words" : "Watch it in ASL"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setSigning(false)}
-                className="inline-flex min-h-11 items-center gap-2 text-[1rem] text-paper-dim underline underline-offset-4 hover:text-paper"
-              >
-                Hide the signed version
-              </button>
-            )}
-            {(signError || stale || !signing) && (
-              <p className="mt-1 text-[0.95rem] text-paper-dim" role={signError ? "alert" : undefined}>
-                {signError ??
-                  (stale ? "You changed the words since the avatar signed them." : "Sign-Speak's avatar signs the English back to you.")}
-              </p>
-            )}
-          </div>
         )}
       </section>
       <div className="z-10 -mx-5 mt-auto flex flex-col gap-3 bg-room px-5 pt-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] [@media(min-height:640px)]:sticky [@media(min-height:640px)]:bottom-0">
@@ -680,9 +689,14 @@ function Review({
             <IconAgain /> Sign again
           </Button>
         </div>
-        <Button onClick={onNext} disabled={empty} className="min-h-16 text-[1.1875rem]">
-          Looks right <IconSend />
-        </Button>
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant="ghost" onClick={() => onNext(false)} disabled={empty} className="min-h-16 px-3 whitespace-nowrap">
+            I&apos;m not sure
+          </Button>
+          <Button onClick={() => onNext(true)} disabled={empty} className="min-h-16 px-3 whitespace-nowrap">
+            Looks right <IconSend />
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -724,6 +738,7 @@ function CheckFirst({ english, onChange }: { english: string; onChange: (s: stri
 /* ---------- Details: what goes, and where the reply comes back ---------- */
 
 function Details({
+  checked,
   shopName,
   machine,
   english,
@@ -732,6 +747,7 @@ function Details({
   onBack,
   onSent,
 }: {
+  checked: boolean;
   shopName: string;
   emailOn: boolean;
   machine: string;
@@ -740,7 +756,8 @@ function Details({
   onBack: () => void;
   onSent: (s: SentMessage) => void;
 }) {
-  const [share, setShare] = useState(false);
+  // Text only is the private default. A signer who isn't sure chooses for themselves, with the video offered first.
+  const [share, setShare] = useState<boolean | null>(checked ? false : null);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -748,10 +765,11 @@ function Details({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (share === null) return;
     setBusy(true);
     setError(null);
     try {
-      onSent(await sendMessage({ draftId, english, shareClip: share, customerEmail: emailOn ? email : null, customerName: name.trim() || null }));
+      onSent(await sendMessage({ draftId, english, shareClip: share, checked, customerEmail: emailOn ? email : null, customerName: name.trim() || null }));
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
@@ -769,9 +787,12 @@ function Details({
       value: true,
       icon: <IconTextVideo size={28} />,
       title: "Text and video",
-      note: `${shopName} gets a private link to your video for 30 days.`,
+      note: checked
+        ? `${shopName} gets a private link to your video for 30 days.`
+        : `An interpreter can check your signing. ${shopName} gets a private link for 30 days.`,
     },
   ];
+  if (!checked) options.reverse();
 
   return (
     <form onSubmit={submit} className="flex flex-1 flex-col px-5" noValidate>
@@ -781,6 +802,12 @@ function Details({
       <div className="mt-2 rounded-[1.25rem] bg-wall px-4 py-3">
         <Caption machine={machine} english={english} size="md" />
       </div>
+      {!checked && (
+        <div className="mt-4">
+          <h1 className="text-[1.375rem] leading-tight font-extrabold text-balance">You can send it without checking.</h1>
+          <p className="mt-1.5 text-[1.0625rem] text-paper-dim">{shopName} will be told to ask you before they act on it.</p>
+        </div>
+      )}
 
       <div role="radiogroup" aria-labelledby="share-label" className="mt-6">
         <h2 id="share-label" className="text-[1.375rem] leading-tight font-extrabold text-balance">What should {shopName} get?</h2>
@@ -843,7 +870,7 @@ function Details({
       )}
 
       <div className="sticky bottom-0 z-10 -mx-5 mt-auto bg-room px-5 pt-4 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
-        <Button type="submit" disabled={busy || (emailOn && !email.includes("@"))} className="min-h-16 w-full text-[1.1875rem]">
+        <Button type="submit" disabled={busy || share === null || (emailOn && !email.includes("@"))} className="min-h-16 w-full text-[1.1875rem]">
           {busy ? "Sending…" : <>Send to {shopName} <IconSend /></>}
         </Button>
       </div>
