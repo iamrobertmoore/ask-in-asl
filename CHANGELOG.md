@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- README: what a Deaf teacher said after trying an earlier version, and what changed since.
 - "I'm not sure" sits beside "Looks right". A customer who can't tell if the English is right can still send it, with their video if they choose. The shop is told to ask before acting on it, one tap writes that question, and the customer can sign an answer from their message page. Automations get `message.unchecked` instead of `message.approved`.
 - "Watch the English in ASL" is a full button right under the English.
 - The app reads signing with `iris.5.view`, which kept more of a real signer's question than `iris.5.glance` in about the same time.

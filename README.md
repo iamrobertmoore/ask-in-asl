@@ -40,6 +40,21 @@ Someone who signs because written English isn't their first language can't alway
 
 It doesn't make the translation right. It stops a doubtful one from being treated as certain.
 
+## What a Deaf teacher said
+
+Ratheesh Chelakkattu, a Deaf teacher, tried an earlier version on 27 December. I paid for their time.
+
+> "If this were improved, I would definitely use. 100%. This is exactly the kind of thing that I need."
+
+I've made these changes since:
+
+- the avatar signs only when asked, and it plays slower
+- a person signs the instructions, where the avatar used to
+- a statement becomes a question in one tap
+- **I'm not sure** lets a customer send without checking the English
+
+Ratheesh also told me: "Half the language is in the face." Written English loses that, so it helps when a customer shares their video too. The shop can show it to an interpreter.
+
 ## Put it on a site
 
 [Name your shop, clinic, housing office or school](https://ask-in-asl.vercel.app/add) and you get a private inbox and one line to paste where the button should go:
