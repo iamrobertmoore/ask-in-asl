@@ -52,7 +52,7 @@ This is one run of each, on avatar signing. A change may come from the avatar's 
 | Copy, 165 KB | I'm a famous wool. This blanket is safe for my baby. | 97% |
 | Copy, 121 KB | I'm allergic to wool, so this blanket is safe for my baby. | 99% |
 
-One of the five came back as a question. The last file is the sample clip in the app's demo shop. I picked it because it shows why the check is there. I ran it 18 times that day: the wording changed a little between runs ("so this blanket is safe", "This blanket is safe", "so I need to make sure this blanket is safe"), and it was a statement every time.
+One of the five came back as a question. The last file was the sample clip in the app's demo shop until 28 December. I ran it 18 times that day: the wording changed a little between runs ("so this blanket is safe", "This blanket is safe", "so I need to make sure this blanket is safe"), and it was a statement every time.
 
 I ran the avatar's penicillin question from the table above 10 more times the same day, as an 87 KB copy, and got "I'm allergic to penicillin. This medicine is safe for me." all 10 times, at 98%.
 
@@ -66,4 +66,8 @@ The demo pharmacy's sample is the same question signed by a person, an ASL inter
 
 The raw results are in [`results-2026-12-24.json`](../examples/read-back-test/results-2026-12-24.json). To run it yourself, see [`run.py`](../examples/read-back-test/run.py); it needs a Sign-Speak API key and uses a few cents of credit for each message.
 
-I also tried the larger models on that clip the same day. `iris.5.view` and `iris.5.gaze`, with the app's hint and with a line added to it saying the signer is asking a question, gave the statement in 10 of 11 runs. The one question came from `iris.5.gaze` with the added line, at 66%. So the app keeps `iris.5.glance`, which is faster, and offers the question to the signer instead.
+I also tried the larger models on that clip the same day. `iris.5.view` and `iris.5.gaze`, with the app's hint and with a line added to it saying the signer is asking a question, gave the statement in 10 of 11 runs. The one question came from `iris.5.gaze` with the added line, at 66%. So the app offers the question to the signer instead.
+
+## Which model the app uses
+
+On 28 December I compared the models on another question from the same interpreter, who was given this English: "I put the wrong address on my order, and it ships today. Can you change it before it goes out?" With the app's shop hint, `iris.5.view` kept the wrong address and the question in all 7 runs, for example "When I sent in my form, I wrote the wrong address. Can I change the address before it's sent?" `iris.5.glance` kept the question but lost the mistake in all 10: "I'm sending my form to my address. Can I change the address before it's sent?" Copies of the clip cropped closer to the signer came back less complete. Both models took about 30 seconds, so the app now uses `iris.5.view`. That clip is the demo shop's sample.

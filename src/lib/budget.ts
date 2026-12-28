@@ -1,9 +1,9 @@
-// Keeps the judging-week demo inside the Sign-Speak credit. Glance batch is $0.125 a minute.
+// Keeps the judging-week demo inside the Sign-Speak credit. IRIS 5 View is $0.20 a minute of video.
 import type { Store } from "./store";
 
-export const USD_PER_SECOND = 0.125 / 60;
-/** Seconds of signing the whole demo may translate per UTC day (an hour is about $7.50). */
-export const DAILY_SECONDS = Number(process.env.DAILY_TRANSLATION_SECONDS ?? 3600);
+export const USD_PER_SECOND = 0.2 / 60;
+/** Seconds of signing the whole demo may translate per UTC day (40 minutes is $8). */
+export const DAILY_SECONDS = Number(process.env.DAILY_TRANSLATION_SECONDS ?? 2400);
 /** Translations and signings one visitor may start per UTC day: about 20 questions, each read and signed back. */
 export const VISITOR_DAILY_TRANSLATIONS = Number(process.env.VISITOR_DAILY_TRANSLATIONS ?? 40);
 
@@ -28,8 +28,8 @@ export async function reserve(s: Store, visitorId: string, seconds: number, now 
   return { ok: true };
 }
 
-/** The avatar costs $0.40 a minute of video against Glance's $0.125, so its seconds count 3.2 times. */
-export const SIGNING_COST_FACTOR = 0.4 / 0.125;
+/** The avatar costs $0.40 a minute of video against View's $0.20, so its seconds count double. */
+export const SIGNING_COST_FACTOR = 0.4 / 0.2;
 
 /** About how long the avatar takes to sign some English: roughly 0.35 s a word, never under 3 s. */
 export function signedSeconds(text: string): number {

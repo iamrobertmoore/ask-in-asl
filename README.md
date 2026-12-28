@@ -1,4 +1,4 @@
-!["Is this medicine safe for me?", signed in ASL, comes back in English as "This medicine is safe for me." The customer turns it back into a question with one tap, sends it, and it arrives in the pharmacy's inbox.](docs/demo.gif)
+![A customer signs a question to a shop in ASL and it appears in English. They change one word and send it, it arrives in the shop's inbox, and the shop's reply is signed back in ASL.](docs/demo.gif)
 
 # Ask in ASL
 
@@ -8,34 +8,27 @@
 
 Contact forms ask for written English. In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% preferred some form of signing and 18% preferred English. Ask in ASL sits next to the form: a Deaf customer signs to their phone, Sign-Speak turns it into English, and nothing goes to the shop until the customer has checked it.
 
-## Why the customer checks
-
-On 24 December 2026 I had Sign-Speak's avatar sign 24 everyday messages and its IRIS model read them back into English. 14 kept their meaning and 10 changed. Of those 10, 8 had a confidence of 95% or higher, so a score can't do the checking.
-
-| Signed | Came back as | Confidence |
-| - | - | - |
-| I am allergic to penicillin. Is this medicine safe for me? | I'm allergic to penicillin. This medicine is safe for me. | 98% |
-| I need an ASL interpreter for my appointment on January 5. | I need an ASL interpreter for my appointment on July 5th. | 98% |
-| Will there be an interpreter at the parent meeting on Friday? | Will there be an interpreter at the parent meeting on Monday? | 99% |
-
-This was one run on avatar signing, so it doesn't say how IRIS does with a person. [All 24, with the method and its limits](docs/read-back-test.md).
-
-So before anything is sent, the customer:
-
-- sees the English under their own video, and can have Sign-Speak's avatar sign that English back, slowed down
-- can turn a statement back into a question with one tap, with no English to type
-- is pointed at the dates, numbers and negatives in it, and told when none of it is a question
-- approves it, edits it or signs again. The shop sees which words were corrected.
-
 ## Try both sides
 
 There's no login. Every visitor gets a private inbox, so you only see what you sent.
 
 | Do this | What happens |
 | - | - |
-| Open [the demo pharmacy](https://ask-in-asl.vercel.app/pharmacy), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip** | The clip is translated live, in about 20 seconds. The sample asks if a medicine is safe for someone allergic to penicillin. An ASL interpreter signs it, and I picked it because it goes wrong: in 10 runs on 27 December it came back every time as a statement, "This medicine is safe for me" or "This medication is safe for me." |
-| Fix it, choose text only or text and video, then send | The pharmacy gets the English you approved, with your corrections marked. It gets your video only if you chose to share it. |
-| Open [the inbox](https://ask-in-asl.vercel.app/inbox) in the same browser and reply as the pharmacy | Your reply appears on the customer's own page, in writing and signed by the avatar. |
+| Open [the demo shop](https://ask-in-asl.vercel.app/shop), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip** | The clip is translated live, usually in about 30 seconds. In the sample, an ASL interpreter asks if the address on an order can still be changed. |
+| Check the English, choose text only or text and video, then send | The shop gets the English you approved, with your corrections marked. It gets your video only if you chose to share it. |
+| Open [the inbox](https://ask-in-asl.vercel.app/inbox) in the same browser and reply as the shop | Your reply appears on the customer's own page, in writing and signed by the avatar. |
+
+There's a [demo pharmacy](https://ask-in-asl.vercel.app/pharmacy) too. Its sample asks if a medicine is safe with a penicillin allergy, and it usually comes back as a statement, so it shows the one-tap fix.
+
+## The customer has the last word
+
+Before anything is sent, the customer:
+
+- sees the English under their own video
+- approves it, changes a word or signs again. The shop sees which words were corrected
+- is pointed at the dates, numbers and negatives in it
+- can turn a statement back into a question with one tap, with no English to type
+- can have Sign-Speak's avatar sign the English back, slowed down
 
 ## Put it on a site
 
@@ -57,11 +50,15 @@ Both directions of the v1 API, always from the server.
 
 | Step | Sign-Speak call | Code |
 | - | - | - |
-| Read the customer's signing | `POST /files`, then `POST /sign/translations` with `iris.5.glance` and a hint about the kind of place being asked | [`api/drafts`](src/app/api/drafts/route.ts) |
+| Read the customer's signing | `POST /files`, then `POST /sign/translations` with `iris.5.view` and a hint about the kind of place being asked | [`api/drafts`](src/app/api/drafts/route.ts) |
 | Sign the English back beside the customer's video, before sending | `POST /sign/generations` with `slg.3.md` | [`api/drafts/[id]/sign`](src/app/api/drafts/%5Bid%5D/sign/route.ts) |
 | Sign the shop's reply | `POST /sign/generations` with `slg.3.md` | [`api/messages/[id]/reply`](src/app/api/messages/%5Bid%5D/reply/route.ts) |
 
 Jobs carry an `Idempotency-Key`, so a retry after a 429 or 503 doesn't start a second one. A daily allowance keeps the public demo inside its credit, and the customer is told plainly if it runs out. The client is [`src/lib/signspeak.ts`](src/lib/signspeak.ts).
+
+## The read-back test
+
+To find out where a check helps most, I had the avatar sign 24 everyday messages and IRIS read them back. 14 kept their meaning, and the ones that changed were mostly dates, days and questions, so those are what the review step points at. It was one run on avatar signing, so it doesn't say how IRIS does with a person. [All 24, with the method and its limits](docs/read-back-test.md).
 
 ## What happens to the video
 
@@ -99,4 +96,4 @@ pnpm check
 
 That runs the linter, the type check and the app's tests. The n8n node has its own: `cd n8n-node && npm test`.
 
-Built for the IRIS 5 hackathon, December 2026. Quillwood Pharmacy and Juniper & Thread, the [demo shop](https://ask-in-asl.vercel.app/shop), are made up. The study is Mack et al., "Social App Accessibility for Deaf Signers", CSCW 2020. [MIT licence](LICENSE).
+Built for the IRIS 5 hackathon, December 2026. Juniper & Thread and Quillwood Pharmacy are made up. The study is Mack et al., "Social App Accessibility for Deaf Signers", CSCW 2020. [MIT licence](LICENSE).

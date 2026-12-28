@@ -36,11 +36,13 @@ import { asQuestion, look } from "@/lib/look";
 /** Same limit the server enforces in lib/messages (which the browser cannot import). */
 const MAX_CLIP_SECONDS = 90;
 
-/** For visitors who can't record. The medicine question is signed by an ASL interpreter, the blanket one by Sign-Speak's
- * avatar. Both are translated live like any other clip. */
+/** For visitors who can't record. Both are signed by an ASL interpreter and translated live like any other clip. */
 const SAMPLES = {
   medicine: { src: "/demo/sample-medicine-signer.mp4", says: "I am allergic to penicillin. Is this medicine safe for me?" },
-  blanket: { src: "/demo/sample-blanket.mp4", says: "I am allergic to wool. Is this blanket safe for my baby?" },
+  address: {
+    src: "/demo/sample-address-signer.mp4",
+    says: "I put the wrong address on my order, and it ships today. Can you change it before it goes out?",
+  },
 } as const; // `says` is the exact English the signer was given
 
 /** The demo places, and the page each one's recorder closes back to. */
@@ -69,7 +71,7 @@ export function Recorder({
   /** Whether this deployment can send email. Without it, no address is asked for. */
   emailOn: boolean;
 }) {
-  const sample = kind === "health" ? SAMPLES.medicine : SAMPLES.blanket;
+  const sample = kind === "health" ? SAMPLES.medicine : SAMPLES.address;
   const demoPage = DEMO_PAGES[shopId];
   const [step, setStep] = useState<Step>({ name: "intro" });
   const [clipUrl, setClipUrl] = useState<string | null>(null);
@@ -481,7 +483,7 @@ function Working({ clipUrl, phase }: { clipUrl: string; phase: "uploading" | "re
         </p>
         <p className="mt-2 text-[1.0625rem] text-paper-dim">The English appears here.</p>
         <p className="num mt-3 text-[1rem] text-paper-dim">
-          Usually about 20 seconds{t > 3 ? `. ${t} seconds so far` : ""}.
+          Usually about 30 seconds{t > 3 ? `. ${t} seconds so far` : ""}.
         </p>
       </div>
     </div>
@@ -620,7 +622,7 @@ function Review({
         )}
         {!editing && machine && <CheckFirst english={english} onChange={onChange} />}
         {sampleSays && machine && (
-          <p className="mt-3 text-[0.95rem] text-paper-dim">The sample really says: “{sampleSays}”</p>
+          <p className="mt-3 text-[0.95rem] text-paper-dim">The signer was asked to sign: “{sampleSays}”</p>
         )}
         {changed && !editing && (
           <p className="mt-3 flex items-center gap-2 text-[0.95rem] text-paper-dim">

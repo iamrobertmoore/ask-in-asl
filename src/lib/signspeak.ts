@@ -125,7 +125,7 @@ export function createSignSpeak({ apiKey, fetch: f = fetch, base = SIGNSPEAK_BAS
     createTranslation(
       fileId: string,
       {
-        model = "iris.5.glance",
+        model = "iris.5.view",
         hint = SHOP_HINT,
         idempotencyKey = crypto.randomUUID(),
         metadata,

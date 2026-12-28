@@ -2,7 +2,7 @@ import Link from "next/link";
 import { IconAgain, IconClose, IconEdit, IconSend } from "@/components/icons";
 import { ButtonLink, Wordmark } from "@/components/ui";
 
-// The landing page: what it is in ten seconds, the one fact that explains the design, one button.
+// The landing page: what it is in ten seconds, one question there and back, one button.
 export default function Home() {
   return (
     <div className="min-h-dvh">
@@ -24,12 +24,12 @@ export default function Home() {
               it goes, and get the answer in writing or in ASL.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink id="try" href="/pharmacy" className="min-h-16 px-8 text-[1.1875rem]">
+              <ButtonLink id="try" href="/shop" className="min-h-16 px-8 text-[1.1875rem]">
                 Try it as a customer <IconSend />
               </ButtonLink>
             </div>
             <p className="mt-4 text-[0.95rem] text-paper-dim">Works on your phone. Don&apos;t sign? Use the sample clip. There&apos;s a{" "}
-              <Link href="/shop" className="text-paper underline underline-offset-4">demo shop</Link> too.</p>
+              <Link href="/pharmacy" className="text-paper underline underline-offset-4">demo pharmacy</Link> too.</p>
             <p className="mt-8 max-w-[46ch] border-t-2 border-wall pt-5 text-[1rem] leading-relaxed text-paper-dim">
               In a{" "}
               <a href="https://doi.org/10.1145/3415196" className="font-bold text-paper underline underline-offset-4">
@@ -46,38 +46,27 @@ export default function Home() {
           <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-[0.85fr_1.15fr] md:gap-14 md:px-8">
             <div>
               <h2 className="max-w-[18ch] text-[2.25rem] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance">
-                24 messages signed. 10 changed meaning.
+                One question, there and back.
               </h2>
               <p className="mt-5 max-w-[46ch] text-[1.0625rem] leading-relaxed text-paper-dim">
-                On 24 December Sign-Speak&apos;s avatar signed 24 everyday messages, and its IRIS model read them back into
-                English. 14 kept their meaning. Of the 10 that changed, 8 had a confidence of 95% or higher.
+                You see the English before anyone else does. Change a word, sign again, or send it.
               </p>
               <p className="mt-4 max-w-[46ch] text-[1.0625rem] leading-relaxed text-paper-dim">
-                The score doesn&apos;t show which ones changed, so nothing goes until the person who signed has checked it.
+                The shop answers in plain English, on your own page. Read it, or watch it in ASL.
               </p>
             </div>
-            <figure>
-              <ul className="space-y-7">
-                <Changed
-                  to="To a school"
-                  signed="Someone is bullying my son on the bus. Who should I talk to?"
-                  back="Someone bullied my son on the bus."
-                />
-                <Changed
-                  to="To a clinic"
-                  signed="I need an ASL interpreter for my appointment on January 5."
-                  back="I need an ASL interpreter for my appointment on July 5th."
-                />
-                <Changed
-                  to="To a school"
-                  signed="Will there be an interpreter at the parent meeting on Friday?"
-                  back="Will there be an interpreter at the parent meeting on Monday?"
-                />
-              </ul>
-              <figcaption className="mt-7 text-[0.95rem] text-paper-dim">
-                Three of the 10, as they came back.
-              </figcaption>
-            </figure>
+            <ol className="space-y-7">
+              <Turn who="You sign, and Sign-Speak's IRIS 5 writes">
+                When I sent in my form, I wrote the wrong address. Can I change the address before it&apos;s sent?
+              </Turn>
+              <Turn who="You change one word, and send">
+                When I sent in my <Changed>order</Changed>, I wrote the wrong address. Can I change the address before it&apos;s
+                sent?
+              </Turn>
+              <Turn who="The shop answers">
+                Yes! It hasn&apos;t shipped yet. Send us the right address today and we will change it.
+              </Turn>
+            </ol>
           </div>
         </section>
 
@@ -135,9 +124,9 @@ export default function Home() {
         <section className="bg-wall">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-14 md:px-8">
             <p className="max-w-[30ch] text-[1.75rem] leading-tight font-extrabold tracking-[-0.015em]">
-              Try both sides: ask as the customer, then answer as the pharmacy.
+              Try both sides: ask as the customer, then answer as the shop.
             </p>
-            <ButtonLink href="/pharmacy" className="min-h-16 px-8 text-[1.1875rem]">
+            <ButtonLink href="/shop" className="min-h-16 px-8 text-[1.1875rem]">
               Try it as a customer <IconSend />
             </ButtonLink>
           </div>
@@ -161,22 +150,18 @@ function Point({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Changed({ to, signed, back }: { to: string; signed: string; back: string }) {
+function Turn({ who, children }: { who: string; children: React.ReactNode }) {
   return (
     <li>
-      <p className="text-[0.95rem] text-paper-dim">{to}</p>
-      <dl className="mt-1.5 grid gap-1.5">
-        <div>
-          <dt className="text-[0.95rem] text-paper-dim">Signed</dt>
-          <dd className="text-[1.1875rem] leading-snug text-pretty">{signed}</dd>
-        </div>
-        <div>
-          <dt className="text-[0.95rem] text-paper-dim">Came back as</dt>
-          <dd className="text-[1.375rem] leading-snug font-bold text-pretty text-amber">{back}</dd>
-        </div>
-      </dl>
+      <p className="text-[0.95rem] text-paper-dim">{who}</p>
+      <p className="mt-1.5 text-[1.375rem] leading-snug font-bold text-pretty">{children}</p>
     </li>
   );
+}
+
+/** A word the signer changed, marked the way the app marks it. */
+function Changed({ children }: { children: React.ReactNode }) {
+  return <ins className="border-b-[3px] border-amber text-amber no-underline">{children}</ins>;
 }
 
 /** The review screen, drawn at phone scale from the real components, with an example message. */
@@ -187,12 +172,12 @@ function Phone() {
         <div className="flex items-center justify-between gap-2 px-1 pb-3 text-[0.8rem] text-paper-dim">
           <span className="font-extrabold text-paper">Ask in ASL</span>
           <span className="flex items-center gap-1.5">
-            To Quillwood Pharmacy <IconClose size={14} />
+            To Juniper &amp; Thread <IconClose size={14} />
           </span>
         </div>
         <video
-          src="/demo/sample-medicine-signer.mp4"
-          poster="/demo/sample-medicine-signer.jpg"
+          src="/demo/sample-address-signer.mp4"
+          poster="/demo/sample-address-signer.jpg"
           autoPlay
           muted
           loop
@@ -203,14 +188,7 @@ function Phone() {
         />
         <p className="mt-4 px-1 text-[0.85rem] text-paper-dim">Is this what you signed?</p>
         <p className="mt-1 px-1 text-[1.25rem] leading-[1.35] font-bold text-pretty">
-          I&apos;m allergic to penicillin. This medicine is safe for me.
-        </p>
-        <p className="mt-3 flex items-center gap-3 rounded-xl border-2 border-amber px-3 py-1.5 text-[0.95rem] leading-snug font-bold">
-          <span className="text-[1.4rem] leading-none text-amber" aria-hidden="true">?</span>
-          <span>
-            Was it a question?
-            <span className="block text-[0.85rem] font-normal text-paper-dim">Is this medicine safe for me?</span>
-          </span>
+          When I sent in my <Changed>order</Changed>, I wrote the wrong address. Can I change the address before it&apos;s sent?
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2 text-[0.85rem] font-bold">
           <span className="flex min-h-10 items-center justify-center gap-1.5 rounded-full border-2 border-paper/85">
@@ -225,7 +203,7 @@ function Phone() {
         </span>
       </div>
       <figcaption className="mt-3 text-center text-[1rem] leading-snug text-paper">
-        What was signed: &ldquo;I am allergic to penicillin. Is this medicine safe for me?&rdquo; The signer catches it here. Clip signed by an ASL interpreter.
+        The signer can change any word before sending. Clip signed by an ASL interpreter.
       </figcaption>
     </figure>
   );

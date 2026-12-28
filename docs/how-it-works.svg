@@ -28,7 +28,7 @@
 <text x="1030.0" y="105" font-size="14" fill="#3f6168" text-anchor="middle">to read, or to watch in ASL</text>
 <rect x="245" y="216" width="200" height="84" rx="16" fill="#0f2f37"/>
 <text x="345.0" y="253" font-size="18" font-weight="700" fill="#f3efe6" text-anchor="middle">ASL to English</text>
-<text x="345.0" y="277" font-size="14" fill="#c9dcd8" text-anchor="middle">iris.5.glance</text>
+<text x="345.0" y="277" font-size="14" fill="#c9dcd8" text-anchor="middle">iris.5.view</text>
 <rect x="480" y="216" width="190" height="84" rx="16" fill="#0f2f37" stroke="#c9dcd8" stroke-width="2" stroke-dasharray="6 5"/>
 <text x="575.0" y="253" font-size="18" font-weight="700" fill="#f3efe6" text-anchor="middle">English to ASL</text>
 <text x="575.0" y="277" font-size="14" fill="#c9dcd8" text-anchor="middle">slg.3.md</text>

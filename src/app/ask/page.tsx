@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Ask a question" };
 
 async function Flow({ searchParams }: { searchParams: PageProps<"/ask">["searchParams"] }) {
   const sp = await searchParams;
-  const shopId = typeof sp.shop === "string" ? sp.shop : "pharmacy";
+  const shopId = typeof sp.shop === "string" ? sp.shop : "demo";
   await connection();
   const s = await shop(shopId);
   if (!s) notFound();

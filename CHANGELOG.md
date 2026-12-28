@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- The app reads signing with `iris.5.view`, which kept more of a real signer's question than `iris.5.glance` in about the same time.
+- The demo shop's sample clip is signed by a person: an ASL interpreter asks if the address on an order can still be changed. The landing page shows the same question, from signing to answer, and starts the demo at the shop.
 - When a question comes back as a statement, one tap turns it back into a question. The signer sees the new English before using it, and can undo it.
 - The avatar signs the English back when the customer asks for it, instead of starting by itself. It plays slowed down, with a button for full speed. The same goes for signed replies.
 - The signed instructions are now signed by a person too, instead of the avatar.

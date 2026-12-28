@@ -131,8 +131,8 @@ function Empty({ shopId }: { shopId?: string }) {
       <IconInbox size={32} className="mx-auto text-ink-soft" />
       <p className="mt-3 text-[1.125rem] font-bold">No messages yet.</p>
       <p className="mt-1 text-[1rem] text-ink-soft">{shopId ? "Questions show here a few seconds after they are sent." : "Ask a question as a customer first."}</p>
-      <ButtonLink href={shopId ? `/ask?shop=${shopId}` : "/pharmacy"} variant="desk" className="mt-5">
-        {shopId ? "Try your button" : "Go to the pharmacy"}
+      <ButtonLink href={shopId ? `/ask?shop=${shopId}` : "/shop"} variant="desk" className="mt-5">
+        {shopId ? "Try your button" : "Go to the shop"}
       </ButtonLink>
     </div>
   );

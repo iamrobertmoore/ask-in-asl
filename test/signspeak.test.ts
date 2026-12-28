@@ -30,7 +30,7 @@ describe("Sign-Speak client", () => {
     const ss = createSignSpeak({ apiKey: "k", fetch: f });
     await ss.createTranslation("file_1");
     const body = JSON.parse(calls[0].init.body as string);
-    expect(body).toEqual({ model: "iris.5.glance", input: { file_id: "file_1" }, hint: SHOP_HINT });
+    expect(body).toEqual({ model: "iris.5.view", input: { file_id: "file_1" }, hint: SHOP_HINT });
   });
 
   it("waits for a processing file to become ready", async () => {

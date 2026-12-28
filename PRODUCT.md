@@ -21,7 +21,7 @@ The signer sees the English before anything is sent and approves it, fixes it or
 - Customer side: a phone, front camera, one hand may hold the phone while signing; short clips of 10 to 30 seconds; instructions on the customer side are signed video, not an English form.
 - Shop side: an inbox on the web; the reply appears on the customer's message page. Email delivery is built in and switched on only where a mail service is configured (not on the hosted demo).
 - For judges: each visitor gets a private demo inbox and plays the shop, so nobody sees anyone else's messages.
-- Translation by Sign-Speak's IRIS 5 API (batch, about 20 seconds per clip). An n8n node routes signed messages into other tools.
+- Translation by Sign-Speak's IRIS 5 API (batch, about 30 seconds per clip). An n8n node routes signed messages into other tools.
 
 ## Capabilities and Constraints
 - Record or upload a clip; translation; review and edit; choose text only or text with video; customer email where email is on; send; shop reply; signer's own message page with a delete link.
