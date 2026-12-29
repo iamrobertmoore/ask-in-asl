@@ -22,11 +22,11 @@ There's no login. Every visitor gets a private inbox, so you only see what you s
 
 ## What a Deaf teacher said
 
-Ratheesh Chelakkattu, a Deaf teacher, tried an earlier version on 27 December. I paid for their time, and they approved these quotes and the use of their name.
+Ratheesh Chelakkattu, a Deaf teacher, tried an early version on 27 December and told me what to improve. I paid for their time, and they approved these quotes and the use of their name.
 
 > "If this were improved, I would definitely use. 100%. This is exactly the kind of thing that I need."
 
-I've made these changes since:
+So I improved it:
 
 - the avatar signs only when asked, and it plays slower
 - a person signs the instructions, where the avatar used to
