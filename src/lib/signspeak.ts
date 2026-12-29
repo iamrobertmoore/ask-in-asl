@@ -157,6 +157,16 @@ export function createSignSpeak({ apiKey, fetch: f = fetch, base = SIGNSPEAK_BAS
     getGeneration(id: string): Promise<Generation> {
       return call<Generation>(`/sign/generations/${encodeURIComponent(id)}`);
     },
+
+    /** Rate one part of a reading, with what it should have said. Never retried: a repeat could record it twice. */
+    async sendFeedback(item: { segment_id: string; rating: "good" | "bad"; correction?: string }): Promise<void> {
+      await call("/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item),
+        signal: AbortSignal.timeout(4_000),
+      });
+    },
   };
 }
 

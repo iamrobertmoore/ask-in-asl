@@ -8,11 +8,6 @@ const LOOKS = {
     button: "rounded-full bg-wool text-oat-sheet hover:bg-wool-lit",
     note: "text-wool-soft",
   },
-  pharmacy: {
-    field: "rounded-md border-ward-rule bg-white text-navy focus:border-navy",
-    button: "rounded-md bg-navy text-ward-sheet hover:bg-navy-lit",
-    note: "text-navy-soft",
-  },
 } as const;
 
 export function ContactForm({ look = "shop" }: { look?: keyof typeof LOOKS }) {

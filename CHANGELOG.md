@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- When a customer approves or corrects the English, Sign-Speak gets feedback on each part of its reading (`POST /feedback`), with the customer's words as the correction. Nothing is sent when they weren't sure. The consent step says so.
+- The demo pharmacy page and the clinic option are gone, and the button maker says it is a demo: Sign-Speak's terms ask for written approval before real customers use an interface, and rule out health uses.
 - The demo asks a shop about an order. The medicine sample is gone, and the demo pharmacy only invites everyday questions, because Sign-Speak's terms rule out health diagnosis and medical emergencies.
 - A square clip, which some cameras record, is shown whole on the review step instead of cropped at the head.
 - "Was it a question?" sits right under the English, so it shows on a small phone without scrolling.

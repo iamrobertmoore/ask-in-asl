@@ -45,7 +45,7 @@ const SAMPLE = {
 } as const;
 
 /** The demo places, and the page each one's recorder closes back to. */
-const DEMO_PAGES: Record<string, string> = { demo: "/shop", pharmacy: "/pharmacy" };
+const DEMO_PAGES: Record<string, string> = { demo: "/shop" };
 
 type Step =
   | { name: "intro"; problem?: string }
@@ -315,7 +315,7 @@ function Agree({ way, onAgree, onBack }: { way: Way; onAgree: () => void; onBack
         </li>
         <li className="flex items-start gap-4 py-4">
           <IconTextVideo size={28} className="mt-0.5 shrink-0 text-amber" />
-          <span>Sign-Speak can keep the video and use it to improve its AI.</span>
+          <span>Sign-Speak can keep the video, and your corrections, to improve its AI.</span>
         </li>
         <li className="flex items-start gap-4 py-4">
           <IconClose size={28} className="mt-0.5 shrink-0 text-coral" />

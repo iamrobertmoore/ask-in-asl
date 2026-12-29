@@ -3,7 +3,8 @@ import { setTtl } from "@vercel/blob";
 import { wasChecked } from "@/lib/checked";
 import { mailConfigured, shopEmail, sendMail } from "@/lib/mail";
 import { CLIP_DAYS_IF_SHARED, createMessage, draftPath, messagePath, SendInput, type Draft } from "@/lib/messages";
-import { forgetGeneration, jsonError, shop, signLink, siteUrl, visitorId } from "@/lib/server";
+import { feedbackFor } from "@/lib/feedback";
+import { forgetGeneration, jsonError, shop, signLink, signspeak, siteUrl, visitorId } from "@/lib/server";
 import { store } from "@/lib/store";
 import { messagePayload, deliverWebhook } from "@/lib/webhook";
 
@@ -25,6 +26,13 @@ export async function POST(request: Request) {
     inboxId: theShop.inboxId ?? undefined,
     shopName: theShop.name,
   });
+  // The signer vouched for the English, so Sign-Speak hears how its reading did. A failure never holds up the message.
+  const ratings = feedbackFor(draft.segments, message.english, wasChecked(message));
+  if (ratings.length) {
+    const told = await Promise.allSettled(ratings.map(async (r) => signspeak().sendFeedback(r)));
+    message.delivery.toSignSpeak = told.every((t) => t.status === "fulfilled") ? "sent" : "failed";
+    await s.putJSON(messagePath(message.id), message);
+  }
   // The signed-back check was only for the signer's review.
   if (draft.signedDraft) await forgetGeneration(draft.signedDraft.generationId);
   if (message.clipPath && process.env.BLOB_READ_WRITE_TOKEN) {

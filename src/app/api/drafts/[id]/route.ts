@@ -1,4 +1,4 @@
-// Polls a draft's translation. When it finishes, the English is saved and Sign-Speak's copy of the file is deleted.
+// Polls a draft's translation. When it finishes, the English and its parts are saved and Sign-Speak's copy of the file is deleted.
 import { draftPath, type Draft } from "@/lib/messages";
 import { jsonError, signspeak, visitorId } from "@/lib/server";
 import { explain } from "@/lib/signspeak";
@@ -16,6 +16,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/drafts/[id]">) 
     const job = await signspeak().getTranslation(draft.translationId);
     if (job.status === "completed") {
       draft.machineEnglish = (job.text ?? "").trim();
+      draft.segments = (job.segments ?? []).map(({ id, text }) => ({ id, text }));
       await s.putJSON(draftPath(id), draft);
       if (draft.fileId) await signspeak().deleteFile(draft.fileId).catch(() => {});
       return Response.json({ status: "completed", text: draft.machineEnglish });

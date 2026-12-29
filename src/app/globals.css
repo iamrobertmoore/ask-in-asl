@@ -31,15 +31,6 @@
   --color-wool-soft: #5d5247;
   --color-stitch: #b4562f;
 
-  /* The demo pharmacy's own site: cool white, navy ink, a leaf green. */
-  --color-ward: #eaf0f6;
-  --color-ward-sheet: #fbfdff;
-  --color-ward-rule: #c5d1e0;
-  --color-navy: #1b2a4a;
-  --color-navy-lit: #31456f;
-  --color-navy-soft: #4a5876;
-  --color-leaf: #23724d;
-
   --color-shade: rgb(5 20 24 / 0.7);
   --color-glow: rgb(242 165 65 / 0.28);
   --shadow-clip: 0 18px 40px -18px var(--color-shade);

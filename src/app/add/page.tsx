@@ -5,7 +5,7 @@ import { MakeButton } from "./make-button";
 
 export const metadata: Metadata = {
   title: "Put it on your site",
-  description: "Make an Ask in ASL button for a shop, a clinic, a landlord or a school, and get a private inbox for the questions.",
+  description: "Make an Ask in ASL button for a shop, a landlord or a school, and get a private inbox for the questions.",
 };
 
 export default function AddPage() {
@@ -26,8 +26,13 @@ export default function AddPage() {
           Put the button on your site.
         </h1>
         <p className="mt-4 max-w-[52ch] text-[1.125rem] leading-relaxed text-ink-soft">
-          Name your shop, clinic, housing office or school. You get one line to paste and a private inbox where signed
+          Name your shop, housing office or school. You get one line to paste and a private inbox where signed
           questions arrive in English.
+        </p>
+        <p className="mt-5 max-w-[60ch] rounded-2xl border-2 border-rule px-5 py-4 text-[1rem] leading-relaxed">
+          <strong>This is a hackathon demo, for trying on a test page.</strong> Sign-Speak&apos;s terms ask for their
+          written approval before real customers use a button like this, and they rule out health questions and
+          emergencies.
         </p>
         <MakeButton />
       </main>

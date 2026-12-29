@@ -84,12 +84,12 @@ export default function Home() {
               </ul>
             </div>
             <div>
-              <h2 className="text-[1.75rem] font-extrabold tracking-[-0.015em]">For the shop, clinic or school</h2>
+              <h2 className="text-[1.75rem] font-extrabold tracking-[-0.015em]">For the shop, landlord or school</h2>
               <ul className="mt-5 space-y-4 text-[1.0625rem] leading-relaxed">
                 <Point>Paste one line into your page. Questions arrive in English, in your own inbox.</Point>
                 <Point>Reply in writing. The customer reads it, or watches it in ASL.</Point>
                 <Point>Each message says whether the customer checked the English, corrected it or wasn&apos;t sure.</Point>
-                <Point>It isn&apos;t only for shops: clinics, landlords and schools can use the same button.</Point>
+                <Point>It isn&apos;t only for shops: landlords and schools can use the same button.</Point>
               </ul>
               <ButtonLink href="/add" variant="ghost" className="mt-7">
                 Make your button
@@ -119,7 +119,7 @@ export default function Home() {
                 <dt className="font-bold">Reading the signing</dt>
                 <dd className="mt-1 text-paper-dim">
                   Sign-Speak&apos;s IRIS model reads it. Their terms let them keep videos they receive and use them to improve
-                  their models.
+                  their models. When you approve or correct the English, Sign-Speak is told how its reading did.
                 </dd>
               </div>
               <div>

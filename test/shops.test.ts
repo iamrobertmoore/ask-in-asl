@@ -6,7 +6,7 @@ import { memoryStore } from "@/lib/store";
 
 const now = new Date("2026-12-24T10:00:00Z");
 const make = async (s = memoryStore()) => {
-  const r = await createShop(s, "inb_visitor", { name: "Elm Street Pharmacy", kind: "health" }, now);
+  const r = await createShop(s, "inb_visitor", { name: "Elm Street Housing", kind: "housing" }, now);
   if (!r.ok) throw new Error("not made");
   return { s, ...r };
 };
@@ -37,7 +37,7 @@ describe("buttons for other sites", () => {
     });
     expect((await listInbox(s, shop.inboxId)).map((m) => m.id)).toEqual([message.id]);
     expect(await listInbox(s, "inb_customer")).toEqual([]);
-    expect(toPublic(message).shopName).toBe("Elm Street Pharmacy");
+    expect(toPublic(message).shopName).toBe("Elm Street Housing");
     expect(toPublic(message)).not.toHaveProperty("inboxId");
   });
 

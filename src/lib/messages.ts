@@ -15,6 +15,8 @@ export interface Draft {
   fileId: string | null;
   translationId: string | null;
   machineEnglish: string | null;
+  /** The parts Sign-Speak read it in, kept so the signer's corrections can be sent back as feedback. */
+  segments?: { id: string; text: string }[];
   createdAt: string;
   /** The English signed back by the avatar, if the signer asked to see it. */
   signedDraft?: { generationId: string; text: string } | null;
@@ -41,6 +43,8 @@ export interface Message {
   delivery: { toShop: "sent" | "demo-inbox" | "failed"; toCustomer: "sent" | "not-yet" | "failed" | "not-configured";
     /** Set only when the shop has its own automation connected. */
     toAutomation?: "sent" | "failed";
+    /** Set when the signer vouched for the English and Sign-Speak was told how its reading did. */
+    toSignSpeak?: "sent" | "failed";
   };
 }
 

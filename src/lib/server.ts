@@ -40,23 +40,12 @@ export const SHOPS: Record<string, Shop> = {
     hint: SHOP_HINT,
     inboxId: null,
   },
-  pharmacy: {
-    id: "pharmacy",
-    name: "Quillwood Pharmacy",
-    email: null,
-    tagline: "Refills and opening hours",
-    webhook: null,
-    kind: "health",
-    hint: KINDS.health.hint,
-    inboxId: null,
-  },
 };
 
 export async function shop(id: string): Promise<Shop | null> {
   if (id === "demo") return { ...SHOPS.demo, webhook: demoWebhook() };
-  if (id === "pharmacy") return SHOPS.pharmacy;
   const made = await getShop(store(), id);
-  return made && { id: made.id, name: made.name, email: null, tagline: "", webhook: null, kind: made.kind, hint: KINDS[made.kind].hint, inboxId: made.inboxId };
+  return made && { id: made.id, name: made.name, email: null, tagline: "", webhook: null, kind: made.kind, hint: (KINDS[made.kind] ?? KINDS.other).hint, inboxId: made.inboxId };
 }
 
 const shopCookie = (id: string) => `aia_${id}`;

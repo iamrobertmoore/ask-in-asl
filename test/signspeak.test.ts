@@ -113,4 +113,20 @@ describe("retries", () => {
     expect(new Set(keys).size).toBe(1);
     expect(keys[0]).toMatch(/[0-9a-f-]{36}/);
   });
+
+  it("rates a part of a reading once, with the signer's correction", async () => {
+    const { f, calls } = fakeFetch({ "POST /feedback": () => [201, { id: "fb_1", object: "feedback" }] });
+    const ss = createSignSpeak({ apiKey: "k", fetch: f });
+    await ss.sendFeedback({ segment_id: "seg_1", rating: "bad", correction: "When I sent in my order." });
+    expect(calls).toHaveLength(1);
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({ segment_id: "seg_1", rating: "bad", correction: "When I sent in my order." });
+    expect(calls[0].init.headers as Record<string, string>).not.toHaveProperty("Idempotency-Key");
+  });
+
+  it("does not repeat feedback after a 503", async () => {
+    const { f, calls } = fakeFetch({ "POST /feedback": () => [503, { error: { code: "unavailable" } }] });
+    const ss = createSignSpeak({ apiKey: "k", fetch: f });
+    await expect(ss.sendFeedback({ segment_id: "seg_1", rating: "good" })).rejects.toBeInstanceOf(SignSpeakError);
+    expect(calls).toHaveLength(1);
+  });
 });

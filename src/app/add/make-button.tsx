@@ -6,7 +6,6 @@ import { Button, ButtonLink, inputDesk } from "@/components/ui";
 
 const PLACES = [
   { kind: "shop", label: "A shop" },
-  { kind: "health", label: "A clinic or pharmacy" },
   { kind: "housing", label: "A landlord or housing office" },
   { kind: "school", label: "A school or college" },
   { kind: "other", label: "Somewhere else" },
@@ -75,8 +74,7 @@ export function MakeButton() {
         {busy ? "Making it…" : "Make my button"}
       </Button>
       <p className="text-[0.95rem] text-ink-soft">
-        This is a hackathon demo: buttons and messages last 30 days, and everyone shares one daily translation allowance.
-        Please don&apos;t use it for real customers yet.
+        Buttons and messages last 30 days, and everyone shares one daily translation allowance.
       </p>
     </form>
   );
