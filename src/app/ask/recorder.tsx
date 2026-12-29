@@ -32,7 +32,7 @@ import {
   type SentMessage,
 } from "@/lib/clip-client";
 import { wordDiff, hasEdits } from "@/lib/diff";
-import { asQuestion, look } from "@/lib/look";
+import { asQuestion, lastSentence, look } from "@/lib/look";
 import { hasAgreed, rememberAgreed } from "@/lib/terms";
 
 /** Same limit the server enforces in lib/messages (which the browser cannot import). */
@@ -685,8 +685,10 @@ function Review({
         ) : (
           <Caption machine={machine} english={english} className="mt-2" />
         )}
+        {/* First after the English, so it shows above the buttons on a small phone. */}
+        {!editing && machine && <CheckFirst english={english} onChange={onChange} />}
         {!editing && machine && (
-          <div className="mt-4">
+          <div className="mt-3">
             {!signing || stale ? (
               <button
                 type="button"
@@ -720,7 +722,6 @@ function Review({
             )}
           </div>
         )}
-        {!editing && machine && <CheckFirst english={english} onChange={onChange} />}
         {sampleSays && machine && (
           <p className="mt-3 text-[0.95rem] text-paper-dim">The signer was asked to sign: “{sampleSays}”</p>
         )}
@@ -779,7 +780,7 @@ function CheckFirst({ english, onChange }: { english: string; onChange: (s: stri
           <span className="text-[1.75rem] leading-none font-extrabold text-amber" aria-hidden="true">?</span>
           <span>
             <span className="block text-[1.0625rem] font-bold">Was it a question?</span>
-            <span className="block text-[0.95rem] text-paper-dim">{asQuestion(english)}</span>
+            <span className="block text-[0.95rem] text-paper-dim">{lastSentence(asQuestion(english))}</span>
           </span>
         </button>
       )}

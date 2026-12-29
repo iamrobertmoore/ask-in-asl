@@ -60,3 +60,9 @@ export function asQuestion(english: string): string {
   }
   return `${before}${last}?`;
 }
+
+/** The part a signer needs to read when only the last sentence changed. */
+export function lastSentence(english: string): string {
+  const text = english.trim();
+  return text.slice(Math.max(...[...text.matchAll(/[.!?]\s+(?=\S)/g)].map((m) => m.index + m[0].length), 0));
+}

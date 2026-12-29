@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asQuestion, look } from "@/lib/look";
+import { asQuestion, lastSentence, look } from "@/lib/look";
 
 // The English here is what came back in the 24 December read-back test (docs/read-back-test.md).
 describe("what to check first", () => {
@@ -42,5 +42,13 @@ describe("asQuestion", () => {
     expect(asQuestion("This medicine is not safe for me.")).toBe("This medicine is not safe for me?");
     expect(asQuestion("Is it open?")).toBe("Is it open?");
     expect(asQuestion("")).toBe("");
+  });
+});
+
+describe("lastSentence", () => {
+  it("shows only the sentence that changed", () => {
+    expect(lastSentence("I'm allergic to penicillin. Is this medicine safe for me?")).toBe("Is this medicine safe for me?");
+    expect(lastSentence("Is the 5.30 bus late?")).toBe("Is the 5.30 bus late?");
+    expect(lastSentence("")).toBe("");
   });
 });

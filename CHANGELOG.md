@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- "Was it a question?" sits right under the English, so it shows on a small phone without scrolling.
 - Before any video leaves the phone, the customer is asked to accept Sign-Speak's user agreement and privacy policy, and the server refuses a clip without it. Staff see the same links beside their reply.
 - The recorder and the demo pharmacy say not to use this in an emergency.
 - README: what a Deaf teacher said after trying an earlier version, and what changed since.
