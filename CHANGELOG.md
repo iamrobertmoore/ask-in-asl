@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- The demo asks a shop about an order. The medicine sample is gone, and the demo pharmacy only invites everyday questions, because Sign-Speak's terms rule out health diagnosis and medical emergencies.
+- A square clip, which some cameras record, is shown whole on the review step instead of cropped at the head.
 - "Was it a question?" sits right under the English, so it shows on a small phone without scrolling.
 - Before any video leaves the phone, the customer is asked to accept Sign-Speak's user agreement and privacy policy, and the server refuses a clip without it. Staff see the same links beside their reply.
 - The recorder and the demo pharmacy say not to use this in an emergency.

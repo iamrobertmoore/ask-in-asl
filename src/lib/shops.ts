@@ -12,7 +12,7 @@ export const DAILY_SHOPS = 300;
 /** What Sign-Speak is told about the clip, so the model expects the right kind of question. */
 export const KINDS = {
   shop: { label: "A shop", hint: "A customer's question to a small shop, about an order, delivery, returns, sizes or a product." },
-  health: { label: "A clinic or pharmacy", hint: "A patient's question to a clinic or pharmacy, about an appointment, a prescription, a dose or opening hours." },
+  health: { label: "A clinic or pharmacy", hint: "A patient's question to a clinic or pharmacy, about an appointment, a refill or opening hours." },
   housing: { label: "A landlord or housing office", hint: "A tenant's message to a landlord or housing office, about a repair, rent, a lease or access to the building." },
   school: { label: "A school or college", hint: "A message to a school from a parent or student, about a class, an absence, a meeting or a form." },
   other: { label: "Somewhere else", hint: "A question sent to an organisation through its contact page." },

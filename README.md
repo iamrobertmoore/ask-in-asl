@@ -2,7 +2,7 @@
 
 # Ask in ASL
 
-**Ask a pharmacy, a shop or a landlord your question in ASL, and get the answer in ASL. It's one button on their contact page.**
+**Ask a shop, a landlord or a school your question in ASL, and get the answer in ASL. Not sure the English is right? Send it anyway, and they're told to check with you first.**
 
 [Try it on your phone](https://ask-in-asl.vercel.app) | [Make a button for your site](https://ask-in-asl.vercel.app/add) | [The read-back test](docs/read-back-test.md)
 
@@ -18,8 +18,6 @@ There's no login. Every visitor gets a private inbox, so you only see what you s
 | Tap **Looks right** or **I'm not sure**, choose text only or text and video, then send | The shop gets the English with your corrections marked, or with a warning that you weren't sure of it. It gets your video only if you chose to share it. |
 | Open [the inbox](https://ask-in-asl.vercel.app/inbox) in the same browser and reply as the shop | Your reply appears on the customer's own page, in writing and signed by the avatar. |
 
-There's a [demo pharmacy](https://ask-in-asl.vercel.app/pharmacy) too. Its sample asks if a medicine is safe with a penicillin allergy, and it usually comes back as a statement, so it shows the one-tap fix.
-
 ## The customer has the last word
 
 Before anything is sent, the customer:
@@ -32,7 +30,7 @@ Before anything is sent, the customer:
 
 ### When nobody can vouch for the English
 
-The AI can misread signing, and a wrong sentence can still read perfectly well. Spotting that takes fluent English, which a service for people who sign shouldn't expect. So **I'm not sure** sits beside **Looks right**, at the same size:
+The AI can misread signing, and a wrong sentence can still read perfectly well. Nobody should have to proofread English to get an answer. So **I'm not sure** sits beside **Looks right**, at the same size:
 
 - the message goes without the customer vouching for it, with their video if they choose to share it
 - the shop sees that the customer isn't sure, and is told to ask before acting on it or to show the video to an ASL interpreter
@@ -63,7 +61,7 @@ Ratheesh also told me: "Half the language is in the face." Written English loses
 <script src="https://ask-in-asl.vercel.app/button.js" data-button="shp_your_id" async></script>
 ```
 
-It adds a plain link that keeps its own styling on any page. It sets no cookies, and no message or video is sent until the customer opens it. The kind of place you pick becomes the hint Sign-Speak gets, so a pharmacy's questions are read as a pharmacy's. Only the key in your inbox link opens the inbox, and the app stores a hash of that key.
+It adds a plain link that keeps its own styling on any page. It sets no cookies, and no message or video is sent until the customer opens it. The kind of place you pick becomes the hint Sign-Speak gets, so a landlord's questions are read as a landlord's. Only the key in your inbox link opens the inbox, and the app stores a hash of that key.
 
 This is a hackathon demo: buttons and messages last 30 days and everyone shares one daily translation allowance, so please don't use it for real customers yet.
 
@@ -104,9 +102,7 @@ Set `DEMO_SHOP_WEBHOOK_URL` (https only) and `DEMO_SHOP_WEBHOOK_SECRET`, and eve
 
 Two headers let you check it came from the app: `X-Ask-In-ASL-Timestamp`, and `X-Ask-In-ASL-Signature`, which is `sha256=` plus the hex HMAC of `timestamp.body` with your secret.
 
-[`examples/n8n/approved-question-to-slack.json`](examples/n8n/approved-question-to-slack.json) is an n8n workflow that checks the signature and the age, then posts the question to Slack.
-
-[`n8n-node/`](n8n-node) is a separate n8n community node for Sign-Speak itself: translate a clip, generate a signed video, manage files, send feedback, read usage, and start a workflow when a translation finishes.
+There's an [n8n workflow](examples/n8n/approved-question-to-slack.json) that checks the signature and posts the question to Slack, and a separate [n8n node](n8n-node) for the Sign-Speak API.
 
 ## Run it
 
@@ -123,4 +119,4 @@ pnpm check
 
 That runs the linter, the type check and the app's tests. The n8n node has its own: `cd n8n-node && npm test`.
 
-Built for the IRIS 5 hackathon, December 2026. Juniper & Thread and Quillwood Pharmacy are made up. The study is Mack et al., "Social App Accessibility for Deaf Signers", CSCW 2020. [MIT licence](LICENSE).
+Built for the IRIS 5 hackathon, December 2026. Juniper & Thread is made up. The study is Mack et al., "Social App Accessibility for Deaf Signers", CSCW 2020. [MIT licence](LICENSE).

@@ -38,14 +38,11 @@ import { hasAgreed, rememberAgreed } from "@/lib/terms";
 /** Same limit the server enforces in lib/messages (which the browser cannot import). */
 const MAX_CLIP_SECONDS = 90;
 
-/** For visitors who can't record. Both are signed by an ASL interpreter and translated live like any other clip. */
-const SAMPLES = {
-  medicine: { src: "/demo/sample-medicine-signer.mp4", says: "I am allergic to penicillin. Is this medicine safe for me?" },
-  address: {
-    src: "/demo/sample-address-signer.mp4",
-    says: "I put the wrong address on my order, and it ships today. Can you change it before it goes out?",
-  },
-} as const; // `says` is the exact English the signer was given
+/** For visitors who can't record. Signed by an ASL interpreter and translated live like any other clip. */
+const SAMPLE = {
+  src: "/demo/sample-address-signer.mp4",
+  says: "I put the wrong address on my order, and it ships today. Can you change it before it goes out?", // the exact English the signer was given
+} as const;
 
 /** The demo places, and the page each one's recorder closes back to. */
 const DEMO_PAGES: Record<string, string> = { demo: "/shop", pharmacy: "/pharmacy" };
@@ -62,19 +59,15 @@ type Step =
 export function Recorder({
   shopId,
   shopName,
-  kind,
   useBlob,
   emailOn,
 }: {
   shopId: string;
   shopName: string;
-  /** The kind of place, which picks a fitting sample clip. */
-  kind: string;
   useBlob: boolean;
   /** Whether this deployment can send email. Without it, no address is asked for. */
   emailOn: boolean;
 }) {
-  const sample = kind === "health" ? SAMPLES.medicine : SAMPLES.address;
   const demoPage = DEMO_PAGES[shopId];
   const [step, setStep] = useState<Step>({ name: "intro" });
   const [clipUrl, setClipUrl] = useState<string | null>(null);
@@ -126,7 +119,7 @@ export function Recorder({
   );
 
   const trySample = async () => {
-    const res = await fetch(sample.src).catch(() => null);
+    const res = await fetch(SAMPLE.src).catch(() => null);
     if (!res?.ok) {
       setStep({ name: "intro", problem: "The sample clip did not load. Please try again, or record your own." });
       return;
@@ -179,7 +172,7 @@ export function Recorder({
         <Review
           draftId={draftId}
           clipUrl={clipUrl}
-          sampleSays={isSample ? sample.says : undefined}
+          sampleSays={isSample ? SAMPLE.says : undefined}
           machine={machine}
           english={english}
           onChange={setEnglish}
@@ -558,7 +551,7 @@ function Working({ clipUrl, phase }: { clipUrl: string; phase: "uploading" | "re
 function Clip({ src, breathing = false, half = false, short = false }: { src: string; breathing?: boolean; half?: boolean; short?: boolean }) {
   const [upright, setUpright] = useState(false);
   const shape = !upright
-    ? "aspect-[4/3] max-h-[32dvh] object-cover"
+    ? "aspect-[4/3] max-h-[32dvh] object-contain"
     : half
       ? "aspect-[3/4] max-h-[36dvh] object-contain"
       : short
@@ -572,7 +565,7 @@ function Clip({ src, breathing = false, half = false, short = false }: { src: st
         muted
         loop
         playsInline
-        onLoadedMetadata={(e) => setUpright(e.currentTarget.videoHeight > e.currentTarget.videoWidth)}
+        onLoadedMetadata={(e) => setUpright(e.currentTarget.videoHeight >= e.currentTarget.videoWidth)}
         className={`w-full ${shape}`}
         aria-label="Your recording"
       />

@@ -28,8 +28,7 @@ export default function Home() {
                 Try it as a customer <IconSend />
               </ButtonLink>
             </div>
-            <p className="mt-4 text-[0.95rem] text-paper-dim">Works on your phone. Don&apos;t sign? Use the sample clip. There&apos;s a{" "}
-              <Link href="/pharmacy" className="text-paper underline underline-offset-4">demo pharmacy</Link> too.</p>
+            <p className="mt-4 text-[0.95rem] text-paper-dim">Works on your phone. Don&apos;t sign? Use the sample clip.</p>
             <p className="mt-8 max-w-[46ch] border-t-2 border-wall pt-5 text-[1rem] leading-relaxed text-paper-dim">
               In a{" "}
               <a href="https://doi.org/10.1145/3415196" className="font-bold text-paper underline underline-offset-4">
@@ -149,7 +148,7 @@ export default function Home() {
 
       <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-8 text-[0.95rem] text-paper-dim md:px-8">
         <span>Built for the IRIS 5 hackathon with Sign-Speak&apos;s API. A demo, so not for emergencies.</span>
-        <span>Quillwood Pharmacy and Juniper &amp; Thread are made up for this demo.</span>
+        <span>Juniper &amp; Thread is made up for this demo.</span>
       </footer>
     </div>
   );

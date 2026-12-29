@@ -56,7 +56,7 @@ One of the five came back as a question. The last file was the sample clip in th
 
 I ran the avatar's penicillin question from the table above 10 more times the same day, as an 87 KB copy, and got "I'm allergic to penicillin. This medicine is safe for me." all 10 times, at 98%.
 
-The demo pharmacy's sample is the same question signed by a person, an ASL interpreter, on a phone. I ran that clip 10 times on 27 December 2026 with the app's pharmacy hint. All 10 came back as a statement: "I'm allergic to penicillin." followed by "This medicine is safe for me." or "This medication is safe for me.", at 97%. It's one clip from one signer, so it shows the mistake can happen with a person, not how often.
+Until 29 December the demo pharmacy's sample was the same question signed by a person, an ASL interpreter, on a phone. I ran that clip 10 times on 27 December 2026 with the app's pharmacy hint. All 10 came back as a statement: "I'm allergic to penicillin." followed by "This medicine is safe for me." or "This medication is safe for me.", at 97%. It's one clip from one signer, so it shows the mistake can happen with a person, not how often.
 
 ## What the app does with this
 

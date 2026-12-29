@@ -37,9 +37,9 @@ export default function PharmacyContact() {
 
       <main className="mx-auto grid max-w-5xl gap-10 px-5 pt-10 pb-16 md:grid-cols-[1.05fr_1fr] md:gap-14">
         <section>
-          <h1 className="text-[2.5rem] leading-[1.08] font-extrabold tracking-[-0.025em] text-balance">Ask a pharmacist</h1>
+          <h1 className="text-[2.5rem] leading-[1.08] font-extrabold tracking-[-0.025em] text-balance">Contact us</h1>
           <p className="mt-4 max-w-[36ch] text-[1.125rem] leading-relaxed text-navy-soft">
-            Not sure about a medicine, a dose or a refill? Ask us before you take it.
+            A question about an order, a delivery or our opening hours? Send it here.
           </p>
 
           <div className="mt-8 rounded-[1.75rem] bg-room p-6 text-paper shadow-panel">

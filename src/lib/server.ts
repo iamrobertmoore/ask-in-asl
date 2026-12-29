@@ -44,7 +44,7 @@ export const SHOPS: Record<string, Shop> = {
     id: "pharmacy",
     name: "Quillwood Pharmacy",
     email: null,
-    tagline: "Prescriptions and advice",
+    tagline: "Refills and opening hours",
     webhook: null,
     kind: "health",
     hint: KINDS.health.hint,

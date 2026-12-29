@@ -14,7 +14,7 @@ async function Flow({ searchParams }: { searchParams: PageProps<"/ask">["searchP
   await connection();
   const s = await shop(shopId);
   if (!s) notFound();
-  return <Recorder shopId={s.id} shopName={s.name} kind={s.kind} useBlob={!!process.env.BLOB_READ_WRITE_TOKEN} emailOn={mailConfigured()} />;
+  return <Recorder shopId={s.id} shopName={s.name} useBlob={!!process.env.BLOB_READ_WRITE_TOKEN} emailOn={mailConfigured()} />;
 }
 
 export default function AskPage(props: PageProps<"/ask">) {
