@@ -2,11 +2,13 @@
 
 # Ask in ASL
 
-**A button for any contact page: ask in ASL, and get the answer in ASL. Can't vouch for the English? Send it anyway, and the shop is told to check with you first.**
+**Sign your question to a shop, a landlord or a school. They read it in English, and you get the answer in writing and in ASL.**
 
-[Try it on your phone](https://ask-in-asl.vercel.app) | [Make a button for your site](https://ask-in-asl.vercel.app/add) | [The read-back test](docs/read-back-test.md)
+[Try it, no camera or ASL needed](https://ask-in-asl.vercel.app/shop) | [Make a button for your site](https://ask-in-asl.vercel.app/add) | [The read-back test](docs/read-back-test.md)
 
-A repair to report to a landlord, a question for the school office, an order to fix: the contact form asks for written English. For many Deaf signers English isn't the main language. In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% said they prefer some form of signing in general, and 18% prefer English. Ask in ASL sits next to the form: a Deaf customer signs to their phone, Sign-Speak turns it into English, and nothing goes to the shop until the customer says so. AI can misread signing, so a customer who isn't sure of the English can say so, and the shop is told to ask before acting on it.
+The heating breaks, and the landlord's repair form wants written English. For many Deaf signers that isn't their main language. Ask in ASL is a button beside the form: you sign to your phone, Sign-Speak writes the English, and you check it. If you can't tell whether it's right, tap **I'm not sure**. Your question still goes, and they're told to check with you before they act on it.
+
+In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% said they prefer some form of signing in general, and 18% prefer English.
 
 ## Try both sides
 
@@ -61,7 +63,7 @@ It doesn't make the translation right. It stops a doubtful one from being treate
 <script src="https://ask-in-asl.vercel.app/button.js" data-button="shp_your_id" async></script>
 ```
 
-It adds a plain link that keeps its own styling on any page. It sets no cookies, and no message or video is sent until the customer opens it. The kind of place you pick becomes the hint Sign-Speak gets, so a landlord's questions are read as a landlord's. Only the key in your inbox link opens the inbox, and the app stores a hash of that key.
+It adds a plain link that keeps its own styling on any page. It sets no cookies, and no message or video is sent until the customer opens it. The kind of place you pick becomes the hint Sign-Speak gets, so it knows the question is for a landlord. Only the key in your inbox link opens the inbox, and the app stores a hash of that key.
 
 This is a hackathon demo, for trying on a test page. Buttons and messages last 30 days and everyone shares one daily translation allowance. Sign-Speak's terms ask for their written approval before real customers use a button like this, and they rule out health diagnosis and medical emergencies.
 
