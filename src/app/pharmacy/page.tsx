@@ -16,7 +16,7 @@ export default function PharmacyContact() {
   return (
     <div className="on-desk min-h-dvh bg-ward text-navy">
       <p className="bg-room px-5 py-2.5 text-center text-[0.95rem] text-paper">
-        Demo. Quillwood Pharmacy is made up, so please don&apos;t send real health questions.{" "}
+        Demo. Quillwood Pharmacy is made up, so please don&apos;t send real health questions. In an emergency, contact 911.{" "}
         <Link href="/" className="font-bold text-amber underline">
           About Ask in ASL
         </Link>

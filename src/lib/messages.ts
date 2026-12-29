@@ -147,3 +147,6 @@ export async function addReply(s: Store, id: string, text: string, now = new Dat
 
 /** Clip names the browser may upload: clips/<draft id>.<video extension>. */
 export const CLIP_PATH = /^clips\/drf_[\w-]{16}\.(webm|mp4|mov|m4v)$/;
+
+/** A clip goes to Sign-Speak only after the customer has agreed to its terms. */
+export const DraftInput = z.object({ clipPath: z.string().regex(CLIP_PATH), shopId: z.string(), agreed: z.literal(true) });

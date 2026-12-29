@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { memoryStore } from "@/lib/store";
 import { wasChecked } from "@/lib/checked";
 import {
-  addReply, createMessage, deleteMessage, draftPath, listInbox, messagePath, sameEnglish, SendInput, toPublic, type Draft,
+  addReply, createMessage, deleteMessage, DraftInput, draftPath, listInbox, messagePath, sameEnglish, SendInput, toPublic, type Draft,
 } from "@/lib/messages";
 
 const draft = (over: Partial<Draft> = {}): Draft => ({
@@ -110,5 +110,19 @@ describe("messages", () => {
     const msgs = r.success ? [] : r.error.issues.map((i) => i.message);
     expect(msgs).toContain("The message is empty.");
     expect(msgs).toContain("Please check the email address.");
+  });
+});
+
+describe("agreeing to Sign-Speak's terms", () => {
+  const clip = { clipPath: "clips/drf_1234567890abcdef.webm", shopId: "demo" };
+
+  it("refuses a clip when the customer has not agreed", () => {
+    expect(DraftInput.safeParse(clip).success).toBe(false);
+    expect(DraftInput.safeParse({ ...clip, agreed: false }).success).toBe(false);
+  });
+
+  it("is the only thing missing from that request", () => {
+    const paths = DraftInput.safeParse(clip).error?.issues.map((i) => i.path.join("."));
+    expect(paths).toEqual(["agreed"]);
   });
 });

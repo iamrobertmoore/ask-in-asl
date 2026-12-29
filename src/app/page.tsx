@@ -35,7 +35,7 @@ export default function Home() {
               <a href="https://doi.org/10.1145/3415196" className="font-bold text-paper underline underline-offset-4">
                 2020 study of 60 Deaf signers
               </a>
-              , 69% preferred some form of signing and 18% preferred English.
+              , 69% said they prefer some form of signing in general, and 18% prefer English.
             </p>
           </div>
 
@@ -78,7 +78,7 @@ export default function Home() {
                 <Point>Record on your phone or upload a clip. Video only, no sound.</Point>
                 <Point>Dates, numbers and &ldquo;not&rdquo; are pointed out, and so is a question that came back as a statement. One tap turns it back into a question.</Point>
                 <Point>Approve the English, edit it, or sign again. Nothing goes until you say so.</Point>
-                <Point>Not sure the English is right? Send it anyway. The shop is told to ask you before they act on it.</Point>
+                <Point>The AI can misread signing. Not sure the English is right? Send it anyway, and the shop is told to ask you before they act on it.</Point>
                 <Point>Want to compare in ASL? Tap, and Sign-Speak&apos;s avatar signs the English back, slowed down, next to your own video.</Point>
                 <Point>Send text only, or text and video. Your choice, every time.</Point>
                 <Point>Your own page shows the reply in writing, signed by the avatar if you want, and deletes the message when you ask.</Point>
@@ -99,7 +99,20 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="border-t-2 border-wall">
+        <section className="bg-room-deep">
+          <figure className="mx-auto max-w-6xl px-5 py-20 md:px-8">
+            <blockquote className="max-w-[26ch] text-[1.75rem] leading-[1.2] font-extrabold tracking-[-0.015em] text-balance md:text-[2.25rem]">
+              &ldquo;If this were improved, I would definitely use. 100%. This is exactly the kind of thing that I need.&rdquo;
+            </blockquote>
+            <figcaption className="mt-6 max-w-[58ch] text-[1.0625rem] leading-relaxed text-paper-dim">
+              <span className="font-bold text-paper">Ratheesh Chelakkattu, Deaf teacher,</span> who was paid to try an earlier version
+              on 27 December. Since then the avatar signs only when asked, and slower. A person signs the instructions. And
+              &ldquo;I&apos;m not sure&rdquo; is there for anyone who can&apos;t check the English.
+            </figcaption>
+          </figure>
+        </section>
+
+        <section>
           <div className="mx-auto max-w-6xl px-5 py-16 md:px-8">
             <h2 className="text-[1.375rem] font-extrabold">What happens to the video</h2>
             <dl className="mt-5 grid gap-x-10 gap-y-5 text-[1rem] leading-relaxed sm:grid-cols-3">
@@ -135,7 +148,7 @@ export default function Home() {
       </main>
 
       <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-8 text-[0.95rem] text-paper-dim md:px-8">
-        <span>Built for the IRIS 5 hackathon with Sign-Speak&apos;s API.</span>
+        <span>Built for the IRIS 5 hackathon with Sign-Speak&apos;s API. A demo, so not for emergencies.</span>
         <span>Quillwood Pharmacy and Juniper &amp; Thread are made up for this demo.</span>
       </footer>
     </div>

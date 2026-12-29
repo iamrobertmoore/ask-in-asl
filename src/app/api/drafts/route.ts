@@ -1,7 +1,6 @@
 // Sends an uploaded clip to Sign-Speak for translation. Returns a draft the signer will review.
-import { z } from "zod";
 import { reserve, budgetMessage } from "@/lib/budget";
-import { CLIP_PATH, draftPath, MAX_CLIP_SECONDS, type Draft } from "@/lib/messages";
+import { DraftInput, draftPath, MAX_CLIP_SECONDS, type Draft } from "@/lib/messages";
 import { jsonError, shop, signspeak, visitorId } from "@/lib/server";
 import { explain } from "@/lib/signspeak";
 import { store } from "@/lib/store";
@@ -9,11 +8,9 @@ import { store } from "@/lib/store";
 
 export const maxDuration = 60;
 
-const Body = z.object({ clipPath: z.string().regex(CLIP_PATH), shopId: z.string() });
-
 export async function POST(request: Request) {
   const inbox = await visitorId();
-  const parsed = Body.safeParse(await request.json().catch(() => null));
+  const parsed = DraftInput.safeParse(await request.json().catch(() => null));
   if (!inbox || !parsed.success) return jsonError(400, "Something was missing from the request.");
   const { clipPath, shopId } = parsed.data;
   const to = await shop(shopId);

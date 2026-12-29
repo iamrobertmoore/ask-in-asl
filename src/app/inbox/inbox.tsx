@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Caption, EditNote } from "@/components/caption";
 import { IconArrowLeft, IconInbox, IconSend } from "@/components/icons";
+import { TermsLinks } from "@/components/terms-links";
 import { Button, ButtonLink, Wordmark, inputDesk } from "@/components/ui";
 import { wasChecked } from "@/lib/checked";
 import type { PublicMessage } from "@/lib/messages";
@@ -276,6 +277,9 @@ function Detail({ m, onBack, onReplied }: { m: PublicMessage; onBack: () => void
                 {busy ? "Sending…" : <>Send reply <IconSend size={20} /></>}
               </Button>
             </div>
+            <p className="mt-3 text-[0.9rem] text-ink-soft">
+              Sign-Speak turns your reply into ASL. If you send it, you accept <TermsLinks />.
+            </p>
           </form>
         )}
       </section>

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Before any video leaves the phone, the customer is asked to accept Sign-Speak's user agreement and privacy policy, and the server refuses a clip without it. Staff see the same links beside their reply.
+- The recorder and the demo pharmacy say not to use this in an emergency.
 - README: what a Deaf teacher said after trying an earlier version, and what changed since.
 - "I'm not sure" sits beside "Looks right". A customer who can't tell if the English is right can still send it, with their video if they choose. The shop is told to ask before acting on it, one tap writes that question, and the customer can sign an answer from their message page. Automations get `message.unchecked` instead of `message.approved`.
 - "Watch the English in ASL" is a full button right under the English.

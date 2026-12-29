@@ -19,6 +19,7 @@ import {
   MarkHands,
 } from "@/components/icons";
 import { SignedFrame, useSigned } from "@/components/signed-video";
+import { TermsLinks } from "@/components/terms-links";
 import { Button, ButtonLink, Field, TopBar, inputRoom } from "@/components/ui";
 import {
   clipExtension,
@@ -32,6 +33,7 @@ import {
 } from "@/lib/clip-client";
 import { wordDiff, hasEdits } from "@/lib/diff";
 import { asQuestion, look } from "@/lib/look";
+import { hasAgreed, rememberAgreed } from "@/lib/terms";
 
 /** Same limit the server enforces in lib/messages (which the browser cannot import). */
 const MAX_CLIP_SECONDS = 90;
@@ -219,7 +221,40 @@ function Intro({
   onSample: () => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const [asking, setAsking] = useState<Way | null>(null);
+  const go = (way: Way) => {
+    if (way === "record") onRecord();
+    else if (way === "upload") fileRef.current?.click();
+    else onSample();
+  };
+  const choose = (way: Way) => (hasAgreed() ? go(way) : setAsking(way));
+  const agree = (way: Way) => {
+    rememberAgreed();
+    setAsking(null);
+    go(way);
+  };
+  const file = (
+    <input
+      ref={fileRef}
+      type="file"
+      accept="video/*"
+      className="sr-only"
+      tabIndex={-1}
+      aria-hidden="true"
+      onChange={(e) => {
+        const f = e.target.files?.[0];
+        e.target.value = "";
+        if (f) onFile(f);
+      }}
+    />
+  );
+  // The file input stays mounted in both views, or the picked file would be lost.
   return (
+    <>
+    {file}
+    {asking ? (
+      <Agree way={asking} onAgree={() => agree(asking)} onBack={() => setAsking(null)} />
+    ) : (
     <div className="flex flex-1 flex-col px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
       <Guide />
       <h1 className="mt-6 text-[1.75rem] leading-[1.2] font-extrabold tracking-[-0.015em] text-balance">
@@ -234,28 +269,15 @@ function Intro({
         </p>
       )}
       <div className="mt-auto flex flex-col gap-3 pt-6 sm:mt-2">
-        <Button onClick={onRecord} className="min-h-16 text-[1.1875rem]">
+        <Button onClick={() => choose("record")} className="min-h-16 text-[1.1875rem]">
           <IconRecord /> Record
         </Button>
-        <Button variant="ghost" onClick={() => fileRef.current?.click()}>
+        <Button variant="ghost" onClick={() => choose("upload")}>
           <IconUpload /> Upload a video
         </Button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="video/*"
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            e.target.value = "";
-            if (f) onFile(f);
-          }}
-        />
         <button
           type="button"
-          onClick={onSample}
+          onClick={() => choose("sample")}
           className="min-h-11 self-center px-3 text-[1rem] font-bold text-paper underline decoration-paper/50 underline-offset-4 hover:decoration-paper"
         >
           Try it with a sample clip
@@ -275,6 +297,46 @@ function Intro({
             <li>If you do not send, the video is deleted from Ask in ASL within a day.</li>
           </ul>
         </details>
+      </div>
+    </div>
+    )}
+    </>
+  );
+}
+
+type Way = "record" | "upload" | "sample";
+
+/** Asked once, before any video leaves the phone. */
+function Agree({ way, onAgree, onBack }: { way: Way; onAgree: () => void; onBack: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  return (
+    <div className="flex flex-1 flex-col px-5 pt-4 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+      <h1 ref={heading} tabIndex={-1} className="text-[1.75rem] leading-[1.2] font-extrabold tracking-[-0.015em] text-balance outline-none">
+        Is this OK with you?
+      </h1>
+      <ul className="mt-5 divide-y divide-wall-lit rounded-2xl bg-wall px-5 text-[1.0625rem] leading-snug">
+        <li className="flex items-start gap-4 py-4">
+          <MarkHands size={28} className="mt-0.5 shrink-0 text-amber" />
+          <span>Sign-Speak&apos;s AI reads the video and writes the English.</span>
+        </li>
+        <li className="flex items-start gap-4 py-4">
+          <IconTextVideo size={28} className="mt-0.5 shrink-0 text-amber" />
+          <span>Sign-Speak can keep the video and use it to improve its AI.</span>
+        </li>
+        <li className="flex items-start gap-4 py-4">
+          <IconClose size={28} className="mt-0.5 shrink-0 text-coral" />
+          <span>Don&apos;t use this in an emergency. Contact 911 directly.</span>
+        </li>
+      </ul>
+      <p className="mt-5 text-[1rem] text-paper-dim">
+        If you tap Agree, you accept <span className="text-paper"><TermsLinks /></span>.
+      </p>
+      <div className="mt-auto flex flex-col gap-3 pt-6 sm:mt-2">
+        <Button onClick={onAgree} className="min-h-16 text-[1.1875rem]">
+          {way === "record" ? <><IconRecord /> Agree and record</> : way === "upload" ? <><IconUpload /> Agree and choose a video</> : <><IconCheck /> Agree and use the sample</>}
+        </Button>
+        <Button variant="ghost" onClick={onBack}>Go back</Button>
       </div>
     </div>
   );

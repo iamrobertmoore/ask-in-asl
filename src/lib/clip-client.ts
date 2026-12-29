@@ -46,8 +46,9 @@ async function json<T>(res: Response): Promise<T> {
   return body as T;
 }
 
+/** Only called after the customer has agreed to Sign-Speak's terms (see Intro in the recorder). */
 export async function startTranslation(clipPath: string, shopId: string): Promise<{ draftId: string; seconds: number }> {
-  return json(await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clipPath, shopId }) }));
+  return json(await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clipPath, shopId, agreed: true }) }));
 }
 
 export async function waitForEnglish(draftId: string, signal: AbortSignal): Promise<string> {

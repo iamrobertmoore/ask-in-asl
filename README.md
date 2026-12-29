@@ -2,11 +2,11 @@
 
 # Ask in ASL
 
-**A button for any contact page. Sign your question in ASL, and get the answer in writing or in ASL.**
+**Ask a pharmacy, a shop or a landlord your question in ASL, and get the answer in ASL. It's one button on their contact page.**
 
 [Try it on your phone](https://ask-in-asl.vercel.app) | [Make a button for your site](https://ask-in-asl.vercel.app/add) | [The read-back test](docs/read-back-test.md)
 
-Contact forms ask for written English. In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% preferred some form of signing and 18% preferred English. Ask in ASL sits next to the form: a Deaf customer signs to their phone, Sign-Speak turns it into English, and nothing goes to the shop until the customer says so. If they can't tell whether the English is right, they can say that too, and the shop is told.
+Contact forms ask for written English. In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% said they prefer some form of signing in general, and 18% prefer English. Ask in ASL sits next to the form: a Deaf customer signs to their phone, Sign-Speak turns it into English, and nothing goes to the shop until the customer says so. AI can misread signing, so a customer who isn't sure of the English can say so, and the shop is told to ask before acting on it.
 
 ## Try both sides
 
@@ -14,7 +14,7 @@ There's no login. Every visitor gets a private inbox, so you only see what you s
 
 | Do this | What happens |
 | - | - |
-| Open [the demo shop](https://ask-in-asl.vercel.app/shop), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip** | The clip is translated live, usually in about 30 seconds. In the sample, an ASL interpreter asks if the address on an order can still be changed. |
+| Open [the demo shop](https://ask-in-asl.vercel.app/shop), tap **Ask in ASL** and sign a question. If you don't sign, tap **Try it with a sample clip**, then **Agree** | The clip is translated live, usually in about 30 seconds. In the sample, an ASL interpreter asks if the address on an order can still be changed. |
 | Tap **Looks right** or **I'm not sure**, choose text only or text and video, then send | The shop gets the English with your corrections marked, or with a warning that you weren't sure of it. It gets your video only if you chose to share it. |
 | Open [the inbox](https://ask-in-asl.vercel.app/inbox) in the same browser and reply as the shop | Your reply appears on the customer's own page, in writing and signed by the avatar. |
 
@@ -30,9 +30,9 @@ Before anything is sent, the customer:
 - can turn a statement back into a question with one tap, with no English to type
 - can have Sign-Speak's avatar sign the English back, slowed down
 
-### When the customer can't check the English
+### When nobody can vouch for the English
 
-Someone who signs because written English isn't their first language can't always tell if the English is right. So **I'm not sure** sits beside **Looks right**, at the same size:
+The AI can misread signing, and a wrong sentence can still read perfectly well. Spotting that takes fluent English, which a service for people who sign shouldn't expect. So **I'm not sure** sits beside **Looks right**, at the same size:
 
 - the message goes without the customer vouching for it, with their video if they choose to share it
 - the shop sees that the customer isn't sure, and is told to ask before acting on it or to show the video to an ASL interpreter
@@ -63,7 +63,7 @@ Ratheesh also told me: "Half the language is in the face." Written English loses
 <script src="https://ask-in-asl.vercel.app/button.js" data-button="shp_your_id" async></script>
 ```
 
-It adds a plain link that keeps its own styling on any page. It sets no cookies and sends nothing until the customer opens it. The kind of place you pick becomes the hint Sign-Speak gets, so a pharmacy's questions are read as a pharmacy's. Only the key in your inbox link opens the inbox, and the app stores a hash of that key.
+It adds a plain link that keeps its own styling on any page. It sets no cookies, and no message or video is sent until the customer opens it. The kind of place you pick becomes the hint Sign-Speak gets, so a pharmacy's questions are read as a pharmacy's. Only the key in your inbox link opens the inbox, and the app stores a hash of that key.
 
 This is a hackathon demo: buttons and messages last 30 days and everyone shares one daily translation allowance, so please don't use it for real customers yet.
 
@@ -89,6 +89,7 @@ To find out where a check helps most, I had the avatar sign 24 everyday messages
 
 - **Not sent:** Ask in ASL deletes it within a day.
 - **Shared with the shop:** a private link that lasts 30 days, or until the customer deletes the message.
+- **First, the customer agrees:** before any video leaves the phone, they're asked to accept Sign-Speak's user agreement and privacy policy. The server refuses a clip without that.
 - **At Sign-Speak:** the app deletes the uploaded clip once the English is back. Sign-Speak's terms let them keep videos they receive and use them to improve their models, and the app says so.
 
 ## Put questions where the shop already works
