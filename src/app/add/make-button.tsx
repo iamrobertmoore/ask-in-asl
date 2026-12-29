@@ -62,7 +62,7 @@ export function MakeButton() {
       </div>
       <div>
         <label htmlFor={kindId} className="block font-bold">What kind of place is it?</label>
-        <p id={`${kindId}-hint`} className="text-[0.95rem] text-ink-soft">Sign-Speak is told, so it expects the right kind of question.</p>
+        <p id={`${kindId}-hint`} className="text-[0.95rem] text-ink-soft">Sign-Speak gets this as a hint, so it reads the question in the right setting.</p>
         <select id={kindId} aria-describedby={`${kindId}-hint`} value={kind} onChange={(e) => setKind(e.target.value)} className={`${inputDesk} mt-2`}>
           {PLACES.map((p) => (
             <option key={p.kind} value={p.kind}>{p.label}</option>

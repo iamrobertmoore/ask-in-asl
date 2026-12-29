@@ -1,6 +1,7 @@
 // Sends an uploaded clip to Sign-Speak for translation. Returns a draft the signer will review.
 import { reserve, budgetMessage } from "@/lib/budget";
 import { DraftInput, draftPath, MAX_CLIP_SECONDS, type Draft } from "@/lib/messages";
+import { isSampleClip, SAVED_SAMPLE } from "@/lib/sample";
 import { jsonError, shop, signspeak, visitorId } from "@/lib/server";
 import { explain } from "@/lib/signspeak";
 import { store } from "@/lib/store";
@@ -22,6 +23,17 @@ export async function POST(request: Request) {
   const clip = await s.getBytes(clipPath);
   if (!clip) return jsonError(404, "The recording did not upload. Please try again.");
 
+  // Judges must always be able to run the sample: if the allowance is spent or Sign-Speak can't be reached, it gets its saved reading, labelled as saved.
+  const savedSample = async () => {
+    if (!isSampleClip(new Uint8Array(await clip.bytes.arrayBuffer()))) return null;
+    const draft: Draft = {
+      id, inboxId: inbox, shopId, clipPath, fileId: null, translationId: null, machineEnglish: SAVED_SAMPLE.english, saved: true,
+      createdAt: new Date().toISOString(),
+    };
+    await s.putJSON(draftPath(id), draft);
+    return Response.json({ draftId: id, seconds: 0, saved: true });
+  };
+
   const ss = signspeak();
   try {
     const uploaded = await ss.uploadFile(clip.bytes, clipPath.slice("clips/".length));
@@ -39,7 +51,7 @@ export async function POST(request: Request) {
     const budget = await reserve(s, inbox, seconds);
     if (!budget.ok) {
       await ss.deleteFile(file.id).catch(() => {});
-      return jsonError(429, budgetMessage(budget.reason));
+      return (budget.reason === "demo-allowance" && (await savedSample())) || jsonError(429, budgetMessage(budget.reason));
     }
     const job = await ss.createTranslation(file.id, { hint: to.hint, idempotencyKey: id, metadata: { app: "ask-in-asl", draft_id: id } });
     const draft: Draft = {
@@ -49,6 +61,6 @@ export async function POST(request: Request) {
     await s.putJSON(draftPath(id), draft);
     return Response.json({ draftId: id, seconds });
   } catch (e) {
-    return jsonError(502, explain(e));
+    return (await savedSample().catch(() => null)) ?? jsonError(502, explain(e));
   }
 }

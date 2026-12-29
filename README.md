@@ -6,7 +6,7 @@
 
 [Try it on your phone](https://ask-in-asl.vercel.app) | [Make a button for your site](https://ask-in-asl.vercel.app/add) | [The read-back test](docs/read-back-test.md)
 
-Contact forms ask for written English. In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% said they prefer some form of signing in general, and 18% prefer English. Ask in ASL sits next to the form: a Deaf customer signs to their phone, Sign-Speak turns it into English, and nothing goes to the shop until the customer says so. AI can misread signing, so a customer who isn't sure of the English can say so, and the shop is told to ask before acting on it.
+A repair to report to a landlord, a question for the school office, an order to fix: the contact form asks for written English. For many Deaf signers English isn't the main language. In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% said they prefer some form of signing in general, and 18% prefer English. Ask in ASL sits next to the form: a Deaf customer signs to their phone, Sign-Speak turns it into English, and nothing goes to the shop until the customer says so. AI can misread signing, so a customer who isn't sure of the English can say so, and the shop is told to ask before acting on it.
 
 ## Try both sides
 
@@ -63,7 +63,7 @@ It doesn't make the translation right. It stops a doubtful one from being treate
 
 It adds a plain link that keeps its own styling on any page. It sets no cookies, and no message or video is sent until the customer opens it. The kind of place you pick becomes the hint Sign-Speak gets, so a landlord's questions are read as a landlord's. Only the key in your inbox link opens the inbox, and the app stores a hash of that key.
 
-This is a hackathon demo, for trying on a test page. Buttons and messages last 30 days and everyone shares one daily translation allowance. Sign-Speak's terms ask for their written approval before real customers use a button like this, and they rule out health questions and emergencies.
+This is a hackathon demo, for trying on a test page. Buttons and messages last 30 days and everyone shares one daily translation allowance. Sign-Speak's terms ask for their written approval before real customers use a button like this, and they rule out health diagnosis and medical emergencies.
 
 ## How it uses Sign-Speak
 
@@ -73,12 +73,12 @@ Both directions of the v1 API and its feedback call, always from the server.
 
 | Step | Sign-Speak call | Code |
 | - | - | - |
-| Read the customer's signing | `POST /files`, then `POST /sign/translations` with `iris.5.view` and a hint about the kind of place being asked | [`api/drafts`](src/app/api/drafts/route.ts) |
+| Read the customer's signing | `POST /files`, then `POST /sign/translations` with `iris.5.view` ([why that model](docs/read-back-test.md#which-model-the-app-uses)) and a hint about the kind of place being asked | [`api/drafts`](src/app/api/drafts/route.ts) |
 | Sign the English back beside the customer's video, before sending | `POST /sign/generations` with `slg.3.md` | [`api/drafts/[id]/sign`](src/app/api/drafts/%5Bid%5D/sign/route.ts) |
 | Sign the shop's reply | `POST /sign/generations` with `slg.3.md` | [`api/messages/[id]/reply`](src/app/api/messages/%5Bid%5D/reply/route.ts) |
 | Tell Sign-Speak how its reading did, once the customer has vouched for the English | `POST /feedback` for each part of the reading: `good`, or `bad` with the customer's own words as the correction | [`api/messages`](src/app/api/messages/route.ts), [`lib/feedback.ts`](src/lib/feedback.ts) |
 
-Jobs carry an `Idempotency-Key`, so a retry after a 429 or 503 doesn't start a second one. A cap for each visitor and a daily allowance keep the public demo inside its credit, and the customer is told plainly if either runs out. The client is [`src/lib/signspeak.ts`](src/lib/signspeak.ts).
+Jobs carry an `Idempotency-Key`, so a retry after a 429 or 503 doesn't start a second one. A cap for each visitor and a daily allowance keep the public demo inside its credit, and the customer is told plainly if either runs out. If the allowance is spent or Sign-Speak can't be reached, the sample clip still works: it shows a reading saved on 29 December and says so. The client is [`src/lib/signspeak.ts`](src/lib/signspeak.ts).
 
 ## The read-back test
 

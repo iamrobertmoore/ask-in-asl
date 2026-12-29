@@ -75,6 +75,7 @@ export function Recorder({
   const [machine, setMachine] = useState("");
   const [english, setEnglish] = useState("");
   const [isSample, setIsSample] = useState(false);
+  const [saved, setSaved] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -105,8 +106,9 @@ export function Recorder({
         setStep({ name: "working", phase: "reading" });
         const { draftId: d } = await startTranslation(path, shopId);
         setDraftId(d);
-        const text = await waitForEnglish(d, ctl.signal);
+        const { text, saved: fromSaved } = await waitForEnglish(d, ctl.signal);
         if (ctl.signal.aborted) return;
+        setSaved(fromSaved);
         setMachine(text);
         setEnglish(text);
         setStep({ name: "review" });
@@ -173,6 +175,7 @@ export function Recorder({
           draftId={draftId}
           clipUrl={clipUrl}
           sampleSays={isSample ? SAMPLE.says : undefined}
+          saved={saved}
           machine={machine}
           english={english}
           onChange={setEnglish}
@@ -296,6 +299,9 @@ function Intro({
     </>
   );
 }
+
+/** Mirrors SAVED_SAMPLE.readOn in lib/sample.ts, which is server-only. */
+const SAVED_READ_ON = "29 December 2026";
 
 type Way = "record" | "upload" | "sample";
 
@@ -579,6 +585,7 @@ function Review({
   draftId,
   clipUrl,
   sampleSays,
+  saved,
   machine,
   english,
   onChange,
@@ -591,6 +598,8 @@ function Review({
   clipUrl: string;
   /** Set when this is the sample clip: what it really says, for visitors who don't know ASL. */
   sampleSays?: string;
+  /** True when the English is the sample's saved reading, because a live one couldn't be had. */
+  saved?: boolean;
   machine: string;
   english: string;
   onChange: (s: string) => void;
@@ -714,6 +723,11 @@ function Review({
               </p>
             )}
           </div>
+        )}
+        {saved && (
+          <p className="mt-3 text-[0.95rem] font-bold text-paper">
+            This demo couldn’t get a live reading just now, so this is one saved on {SAVED_READ_ON}.
+          </p>
         )}
         {sampleSays && machine && (
           <p className="mt-3 text-[0.95rem] text-paper-dim">The signer was asked to sign: “{sampleSays}”</p>

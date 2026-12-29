@@ -10,7 +10,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/drafts/[id]">) 
   const s = store();
   const draft = await s.getJSON<Draft>(draftPath(id));
   if (!draft || draft.inboxId !== inbox) return jsonError(404, "That recording was not found.");
-  if (draft.machineEnglish !== null) return Response.json({ status: "completed", text: draft.machineEnglish });
+  if (draft.machineEnglish !== null) return Response.json({ status: "completed", text: draft.machineEnglish, saved: draft.saved ?? false });
   if (!draft.translationId) return jsonError(409, "This recording was not sent for translation.");
   try {
     const job = await signspeak().getTranslation(draft.translationId);

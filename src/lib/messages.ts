@@ -18,6 +18,8 @@ export interface Draft {
   /** The parts Sign-Speak read it in, kept so the signer's corrections can be sent back as feedback. */
   segments?: { id: string; text: string }[];
   createdAt: string;
+  /** True when this is the sample clip with its saved reading, because a live one couldn't be had. */
+  saved?: boolean;
   /** The English signed back by the avatar, if the signer asked to see it. */
   signedDraft?: { generationId: string; text: string } | null;
 }

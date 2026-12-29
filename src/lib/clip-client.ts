@@ -51,12 +51,13 @@ export async function startTranslation(clipPath: string, shopId: string): Promis
   return json(await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clipPath, shopId, agreed: true }) }));
 }
 
-export async function waitForEnglish(draftId: string, signal: AbortSignal): Promise<string> {
+/** Resolves with the English, and whether it is the sample's saved reading instead of a live one. */
+export async function waitForEnglish(draftId: string, signal: AbortSignal): Promise<{ text: string; saved: boolean }> {
   const deadline = Date.now() + 3 * 60_000;
   while (Date.now() < deadline) {
     if (signal.aborted) throw new DOMException("Stopped", "AbortError");
-    const r = await json<{ status: string; text?: string; error?: string }>(await fetch(`/api/drafts/${draftId}`, { signal, cache: "no-store" }));
-    if (r.status === "completed") return r.text ?? "";
+    const r = await json<{ status: string; text?: string; saved?: boolean; error?: string }>(await fetch(`/api/drafts/${draftId}`, { signal, cache: "no-store" }));
+    if (r.status === "completed") return { text: r.text ?? "", saved: r.saved ?? false };
     if (r.status === "failed") throw new Error(r.error ?? "The translation did not finish. Please record again.");
     await new Promise((ok) => setTimeout(ok, 2000));
   }

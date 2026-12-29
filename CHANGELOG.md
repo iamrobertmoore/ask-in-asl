@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The sample clip always works: if the day's allowance is spent or Sign-Speak can't be reached, it shows a reading saved on 29 December, labelled as saved.
 - When a customer approves or corrects the English, Sign-Speak gets feedback on each part of its reading (`POST /feedback`), with the customer's words as the correction. Nothing is sent when they weren't sure. The consent step says so.
 - The demo pharmacy page and the clinic option are gone, and the button maker says it is a demo: Sign-Speak's terms ask for written approval before real customers use an interface, and rule out health uses.
 - The demo asks a shop about an order. The medicine sample is gone, and the demo pharmacy only invites everyday questions, because Sign-Speak's terms rule out health diagnosis and medical emergencies.

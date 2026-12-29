@@ -31,8 +31,7 @@ export default function AddPage() {
         </p>
         <p className="mt-5 max-w-[60ch] rounded-2xl border-2 border-rule px-5 py-4 text-[1rem] leading-relaxed">
           <strong>This is a hackathon demo, for trying on a test page.</strong> Sign-Speak&apos;s terms ask for their
-          written approval before real customers use a button like this, and they rule out health questions and
-          emergencies.
+          written approval before real customers use a button like this, and they rule out health diagnosis and medical emergencies.
         </p>
         <MakeButton />
       </main>
