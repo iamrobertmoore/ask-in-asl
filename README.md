@@ -1,4 +1,4 @@
-![A customer signs a question to a pharmacy in ASL and it arrives in the pharmacy's inbox in English. One tap turns a statement back into a question, and the pharmacy's reply is signed back in ASL.](docs/demo.gif)
+![An interpreter signs a question to a shop in ASL and it arrives in the shop's inbox in English, with one word corrected. The shop types a reply, and it's signed back in ASL.](docs/demo.gif)
 
 # Ask in ASL
 
