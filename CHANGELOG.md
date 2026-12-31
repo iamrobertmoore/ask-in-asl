@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (31 December 2026)
 - README: opens on what the customer can do, and says the webhook covers the demo shop only. The inbox says the same.
 - The sample clip always works: if the day's allowance is spent or Sign-Speak can't be reached, it shows a reading saved on 29 December, labelled as saved.
 - When a customer approves or corrects the English, Sign-Speak gets feedback on each part of its reading (`POST /feedback`), with the customer's words as the correction. Nothing is sent when they weren't sure. The consent step says so.
