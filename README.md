@@ -2,11 +2,13 @@
 
 # Ask in ASL
 
-**Ask your landlord, a shop or a school a question in ASL, and get the answer in ASL. If you can't tell whether the English is right, you can still send it: they're told to check with you first.**
+**The heating breaks, and the landlord's repair form wants written English. Sign it instead, and get the answer in ASL.**
 
 [Try it, no camera or ASL needed](https://ask-in-asl.vercel.app/shop) | [Make a button for your site](https://ask-in-asl.vercel.app/add) | [The read-back test](docs/read-back-test.md)
 
-The heating breaks, and the landlord's repair form wants written English. For many Deaf signers that isn't their main language. Video relay helps with a phone call, but a form still wants it in writing. So there's a button beside the form: tap it, sign to your phone and check the English that Sign-Speak writes. The answer comes to your own page, in writing and in ASL.
+Ask in ASL is a button beside the form, for landlords, schools and shops. You sign to your phone, check the English that Sign-Speak writes, and send it. The answer comes to your own page, in writing and in ASL. And if you can't tell whether the English is right, they're told to check with you before they act on it.
+
+For many Deaf signers, written English isn't their main language. Video relay helps with a phone call, but a form still wants it in writing.
 
 In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% said they prefer some form of signing in general, and 18% prefer English.
 
