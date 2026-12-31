@@ -4,7 +4,7 @@
 
 **The heating breaks, and the landlord's repair form wants written English. Sign it instead, and get the answer in ASL.**
 
-[Try it, no camera or ASL needed](https://ask-in-asl.vercel.app/shop) | [Make a button for your site](https://ask-in-asl.vercel.app/add) | [The read-back test](docs/read-back-test.md)
+[Try it, no camera or ASL needed](https://ask-in-asl.vercel.app/shop) | [Watch the film (2:29)](https://www.youtube.com/watch?v=G9rYJ84IxPE) | [Make a button for your site](https://ask-in-asl.vercel.app/add) | [The read-back test](docs/read-back-test.md)
 
 Ask in ASL is a button beside the form, for landlords, schools and shops. You sign to your phone, check the English that Sign-Speak writes, and send it. The answer comes to your own page, in writing and in ASL. And if you can't tell whether the English is right, they're told to check with you before they act on it.
 
