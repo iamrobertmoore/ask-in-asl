@@ -2,11 +2,11 @@
 
 # Ask in ASL
 
-**Sign your question to a shop, a landlord or a school. They read it in English, and you get the answer in writing and in ASL.**
+**Ask your landlord, a shop or a school a question in ASL, and get the answer in ASL. If you can't tell whether the English is right, you can still send it: they're told to check with you first.**
 
 [Try it, no camera or ASL needed](https://ask-in-asl.vercel.app/shop) | [Make a button for your site](https://ask-in-asl.vercel.app/add) | [The read-back test](docs/read-back-test.md)
 
-The heating breaks, and the landlord's repair form wants written English. For many Deaf signers that isn't their main language. Ask in ASL is a button beside the form: you sign to your phone, Sign-Speak writes the English, and you check it. If you can't tell whether it's right, tap **I'm not sure**. Your question still goes, and they're told to check with you before they act on it.
+The heating breaks, and the landlord's repair form wants written English. For many Deaf signers that isn't their main language. Video relay helps with a phone call, but a form still wants it in writing. So there's a button beside the form: tap it, sign to your phone and check the English that Sign-Speak writes. The answer comes to your own page, in writing and in ASL.
 
 In a [2020 study of 60 Deaf signers](https://doi.org/10.1145/3415196), 69% said they prefer some form of signing in general, and 18% prefer English.
 
@@ -96,7 +96,7 @@ To find out where a check helps most, I had the avatar sign 24 everyday messages
 
 ## Put questions where the shop already works
 
-Set `DEMO_SHOP_WEBHOOK_URL` (https only) and `DEMO_SHOP_WEBHOOK_SECRET`, and every message is also posted there. The body carries:
+Set `DEMO_SHOP_WEBHOOK_URL` (https only) and `DEMO_SHOP_WEBHOOK_SECRET`, and every message to the demo shop is also posted there. The body carries:
 
 - `type`, which is `message.approved`, or `message.unchecked` when the customer wasn't sure of the English. `checked` says the same as true or false
 - `english`, the text the customer sent, and `machine_english`, the text it started from

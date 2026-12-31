@@ -285,7 +285,7 @@ function Detail({ m, onBack, onReplied }: { m: PublicMessage; onBack: () => void
       </section>
 
       <p className="mt-10 text-[0.9rem] text-ink-soft">
-        A shop can also send these to its own tools, such as Slack, with a webhook.{" "}
+        If you run your own copy, a webhook can also send these to other tools, such as Slack.{" "}
         <Link href="/" className="font-bold text-ink underline">
           How it works
         </Link>
